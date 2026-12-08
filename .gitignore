@@ -1,0 +1,11 @@
+.publication-work/
+__pycache__/
+*.pyc
+*.odb
+*.cae
+*.inp
+*.sqlite*
+*.db
+*.log
+.env*
+

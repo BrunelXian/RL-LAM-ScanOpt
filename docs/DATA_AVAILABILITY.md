@@ -1,0 +1,5 @@
+# Data and code availability
+
+CSV data, final-field NPZ subsets, the numerical projection script, SVG figures and their renderer are included in this repository. [Public evidence](../PUBLIC_EVIDENCE_MANIFEST.csv) gives both source and release digests; the [complete manifest](../evidence/evidence-manifest.csv) includes identity-only records. Each original ODB remains external. The [Run009 case crosswalk](../evidence/external-assets/run009-identity.csv) records all 32 ODB identities, input digests, field-source digests and receipt hashes. Sharing the original databases requires a separately arranged, approved transfer. No public download or DOI for the ODB collection has been established.
+
+Full native caches, proprietary software and execution logs, private conversations, raw database/lease state, personal notes and assets with unclear redistribution rights remain outside Git. The repository contains a public summary of the [pending classes](../PENDING_EVIDENCE_PUBLICATION.csv). The private custody ledger is maintained separately. Early N32/N64 ODB and CAE were reported by the owner to be on removable storage; this publication did not verify the drive.
