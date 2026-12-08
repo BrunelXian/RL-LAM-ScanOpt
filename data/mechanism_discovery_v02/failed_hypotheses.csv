@@ -1,0 +1,13 @@
+hypothesis_id,hypothesis,decision,reason
+F01,Old aggregate sufficiency,CONTRADICTED,"Same G/R/tau and mean jump, large N40 profile difference."
+F02,Universal low/high scan-to-response frequency correspondence,NOT_SUPPORTED,Within-N signs and source/leave-N predictions fail; all fixed bands retained.
+F03,Two-track mean timing → tensile integral universal law,REJECTED,LAW02 all native fixed holdout R2<0; N40 sign reversal.
+F04,Coarse S/M/L motifs resolve the key pair,CONTRADICTED,Selected motif features and direction/side switch fractions identical for the N40 pair.
+F05,New minimal representation uniformly dominates extended baseline,NOT_SUPPORTED,R5 N40 neighbor inconsistency0.654 vs extended0.407; stress source transfer negative.
+F06,Exposure proxy identifies thermal memory,INSUFFICIENT_DATA,Uncalibrated pitch/event scales; no temperature observation; no stable incremental improvement.
+F07,Strong U2 amplitude PC1 means every profile is a single bow,CONTRADICTED,Low amplitude asymmetric counterexample; profile-relative residuals remain.
+F08,Positive within-N rank correlation ensures calibrated regression,CONTRADICTED,LAW03 N16 rho≈0.658 but R2≈-0.776.
+F09,Rank oscillation alone resolves N40,CONTRADICTED,Both O_r=0.947368; simple law predicts identical scores.
+F10,More coordinates necessarily recover a law,NOT_SUPPORTED,65 rank-field coordinates have poor grouped U2 prediction; noise controls also retained.
+F11,Sequence-only intrinsically impossible,NOT_ESTABLISHED,Lossless inverse permutation exists; failed summaries/models do not prove missing process input is necessary.
+F12,Universal source-independent coefficient transport,CONTRADICTED,LAW01 N24/N40 PPO-excluded transfer negative; LAW03 several calibration failures.

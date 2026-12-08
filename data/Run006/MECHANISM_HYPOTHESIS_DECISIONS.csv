@@ -1,0 +1,6 @@
+hypothesis,decision,evidence,limits
+H1 热记忆,PARTIALLY_SUPPORTED,冻结预热轨迹在三条新变换序列上有条件迁移；存在阶段偏差。,预热预测不等于温度场、峰值热剂量或终态RS预测；与阶段/位置模型训练支持不同，不能独立归因P的增益。
+H2 时空位置与方向,SUPPORTED_WITHIN_THIS_FAMILY,R改变终态而M在反射后近似协变；完整同前缀场到首次不同加载前逐元素相等。,单一左右rank方向不充分：R和M该量相同，响应却分组不同；不能判定所有时间反序都优。
+H3 局部连续性,AGGREGATE_SUFFICIENCY_CONTRADICTED,跳距、绝对邻轨rank间隔、rank场频谱能量相同仍出现响应分离。,未否定局部梯度的物理作用；本试验没有单独隔离局部连续性。
+H4 方向塑性重分配,PARTIAL_PROCESS_SUPPORT_BENEFIT_SHORTCUT_CONTRADICTED,方向PE空间更新和弯曲路径有可观察对应；局部幅值减小不保证热态整体bow减小或冷却后保留。,真实PE是后验诊断；尚无温度/约束/应力状态到PE更新的闭合事前模型。
+H5 历史更新不可交换,SUPPORTED_IN_NUMERICAL_TEACHER,同一批条带热输入改变先后顺序，产生不同场与终态。,仅限这一个N40变换族和原RES0算法；未排除序列依赖数值误差，也非实验因果验证。

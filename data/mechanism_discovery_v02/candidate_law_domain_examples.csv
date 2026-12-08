@@ -1,0 +1,4 @@
+law_id,N_domain,strongest_fitted_agreement,strongest_in_domain_counterexample,in_domain_standardized_residual,definition
+LAW-01,"[12, 16, 24]",N24S3R24L64_N24_B14_diversity_coverage_abf778ea176f,N24S3R39N2440B60_N24_B17_diversity_2552a622a52c,-2.659303037972205,"Within retained N domain; primary historical-cohort coefficients, numerical-protocol sensitivity separate"
+LAW-03,[24],PPOFINAL_N24_B125_efficiency_323ed324fb2e,N24S3R39N2440B60_N24_B26_uncertainty_76f264288b6e,6.600184341656887,"Within retained N domain; primary historical-cohort coefficients, numerical-protocol sensitivity separate"
+LAW-04,[40],PPOFINAL_N40_B207_efficiency_ef8731663025,N40S3R19B28_N40_B06_uncertainty_calibration_9c0fdd825d07,-2.914354731791034,"Within retained N domain; primary historical-cohort coefficients, numerical-protocol sensitivity separate"

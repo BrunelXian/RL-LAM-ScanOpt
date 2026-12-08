@@ -1,0 +1,4 @@
+model,train,test,MAE_um,RMSE_um,sign_correct,n,training_MAE_um,nearzero_kept,level,interpretation
+constant,A40,R40 related family,12.047735816957266,19.50966631302008,35,40,11.732512538239629,0,L1 actual prestate except constant,"Descriptive stress test, no independent experimental samples, no blind test"
+temperature,A40,R40 related family,12.819773382680717,19.959300390628226,35,40,10.483937863237532,0,L1 actual prestate except constant,"Descriptive stress test, no independent experimental samples, no blind test"
+state_extension,A40,R40 related family,12.507255433671002,17.587940191960243,37,40,9.478263070631675,0,L1 actual prestate except constant,"Descriptive stress test, no independent experimental samples, no blind test"

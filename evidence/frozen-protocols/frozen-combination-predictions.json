@@ -1,0 +1,249 @@
+{
+  "frozen_at": "2026-10-19T12:45:44.808712+08:00",
+  "time_basis": "Asia/Shanghai +08:00",
+  "status": "NUMERIC_STAGE_A_CALIBRATED_FORECASTS_FROZEN_BEFORE_B",
+  "formulas": {
+    "bow": "bSa+bSb-b0",
+    "C11": "CSa+CSb-C0"
+  },
+  "units": "metres",
+  "predictions": [
+    {
+      "case_id": "G1_C12",
+      "components": [
+        "G1_S1",
+        "G1_S2",
+        "G1_B0"
+      ],
+      "component_bow_m": [
+        -1.7820468383747598e-05,
+        -9.885761409830669e-05,
+        1.2039155842654106e-05
+      ],
+      "component_C11_m": [
+        -1.9228984347770354e-05,
+        -8.87341412546385e-05,
+        1.8114554504937704e-05
+      ],
+      "bow_hat_m": -0.0001287172383247084,
+      "C11_hat_m": -0.00012607768010734657
+    },
+    {
+      "case_id": "G1_C34",
+      "components": [
+        "G1_S3",
+        "G1_S4",
+        "G1_B0"
+      ],
+      "component_bow_m": [
+        -2.773456884720069e-06,
+        -0.00012585582301712222,
+        1.2039155842654106e-05
+      ],
+      "component_C11_m": [
+        4.274235759623189e-06,
+        -0.00011597720241750205,
+        1.8114554504937704e-05
+      ],
+      "bow_hat_m": -0.0001406684357444964,
+      "C11_hat_m": -0.00012981752116281658
+    },
+    {
+      "case_id": "G2_C12",
+      "components": [
+        "G2_S1",
+        "G2_S2",
+        "G2_B0"
+      ],
+      "component_bow_m": [
+        -0.0013235358394242068,
+        -0.001340401994491248,
+        -0.0014264793994026143
+      ],
+      "component_C11_m": [
+        -0.0013080764405227303,
+        -0.0013357660439830327,
+        -0.0014166767171877475
+      ],
+      "bow_hat_m": -0.0012374584345128405,
+      "C11_hat_m": -0.0012271657673180157
+    },
+    {
+      "case_id": "G2_C34",
+      "components": [
+        "G2_S3",
+        "G2_S4",
+        "G2_B0"
+      ],
+      "component_bow_m": [
+        -0.001333677428606127,
+        -0.001257958565201871,
+        -0.0014264793994026143
+      ],
+      "component_C11_m": [
+        -0.0013251161402319392,
+        -0.0012491625721884863,
+        -0.0014166767171877475
+      ],
+      "bow_hat_m": -0.0011651565944053835,
+      "C11_hat_m": -0.0011576019952326782
+    },
+    {
+      "case_id": "G3_C12",
+      "components": [
+        "G3_S1",
+        "G3_S2",
+        "G3_B0"
+      ],
+      "component_bow_m": [
+        -0.0004933540508328913,
+        -0.0005346321570044643,
+        -0.00048442172612879903
+      ],
+      "component_C11_m": [
+        -0.00046585760091606037,
+        -0.0005108234069388298,
+        -0.00046356208430797953
+      ],
+      "bow_hat_m": -0.0005435644817085566,
+      "C11_hat_m": -0.0005131189235469107
+    },
+    {
+      "case_id": "G3_C34",
+      "components": [
+        "G3_S3",
+        "G3_S4",
+        "G3_B0"
+      ],
+      "component_bow_m": [
+        -0.000550941086538471,
+        -0.00042029412460384963,
+        -0.00048442172612879903
+      ],
+      "component_C11_m": [
+        -0.0005301735988681232,
+        -0.0004003361372215413,
+        -0.00046356208430797953
+      ],
+      "bow_hat_m": -0.0004868134850135216,
+      "C11_hat_m": -0.0004669476517816849
+    },
+    {
+      "case_id": "G4_C12",
+      "components": [
+        "G4_S1",
+        "G4_S2",
+        "G4_B0"
+      ],
+      "component_bow_m": [
+        -0.0018122717090160482,
+        -0.0017961639660336942,
+        -0.0019157887755711235
+      ],
+      "component_C11_m": [
+        -0.0017723106471014415,
+        -0.0017683911398619506,
+        -0.0018793824171732605
+      ],
+      "bow_hat_m": -0.0016926468994786189,
+      "C11_hat_m": -0.0016613193697901318
+    },
+    {
+      "case_id": "G4_C34",
+      "components": [
+        "G4_S3",
+        "G4_S4",
+        "G4_B0"
+      ],
+      "component_bow_m": [
+        -0.0018589687320127806,
+        -0.0016644118471038634,
+        -0.0019157887755711235
+      ],
+      "component_C11_m": [
+        -0.001823168726886629,
+        -0.0016337145365948667,
+        -0.0018793824171732605
+      ],
+      "bow_hat_m": -0.0016075918035455205,
+      "C11_hat_m": -0.0015775008463082352
+    }
+  ],
+  "gamma_secondary": {
+    "status": "ESTIMATED_FROM_EXACT_DECLARED_EIGHT",
+    "gamma": 1.008890394347199,
+    "numerator_m2": 8.653073585534773e-08,
+    "denominator_m2": 8.57682225345572e-08,
+    "training_case_ids": [
+      "G1_S1",
+      "G1_S2",
+      "G1_S3",
+      "G1_S4",
+      "G2_S1",
+      "G2_S2",
+      "G2_S3",
+      "G2_S4"
+    ],
+    "intercept": 0,
+    "clipping": false,
+    "regularization": false,
+    "limit": "No nonzero denominator cutoff silently added. Report conditioning/raw scales. No G3/G4/combination/pressure fitting."
+  },
+  "sources": [
+    {
+      "path": "archive asset canonical_final_scalar_metrics.csv",
+      "sha256": "64083a9844412b517bc5fa2c6cba2419cb2ed71016d85eaf0d0198eea49f6337"
+    },
+    {
+      "path": "archive asset STAGE_A_ADMISSION_GATE.json",
+      "sha256": "3cd71f6fa12e8f19e21e0b25728b4dd4540a77c447c09d1dd36b885cc19fb596"
+    },
+    {
+      "path": "archive asset PRE_FREEZE_ACCESS_DECLARATION.json",
+      "sha256": "ee0f1865c7b87efad9e9813c502e555a467db9853d163317310e3783b8ed3664"
+    },
+    {
+      "path": "archive asset FROZEN_COMBINATION_RULE.md",
+      "sha256": "780f3eae37ad95f0b21dc7a8b43f5ac08b4579e0bbd3a71627005b5974c55f13"
+    },
+    {
+      "path": "archive asset FROZEN_ODB_MODEL_EVALUATION_SCHEMA.json",
+      "sha256": "2090df09cac5f0b523035116e762199252dfc70b62f169c9df4e18b5ba17406c"
+    },
+    {
+      "path": "archive asset odb_run009_evaluation_math.py",
+      "sha256": "39dcb26bffc0f2c1e6caf532cc21609f81ef0f17b4e7041972fa6068025bffcc"
+    },
+    {
+      "path": "archive asset evaluate_frozen_models.py",
+      "sha256": "df21fb39ddbf6a994fec9e2d90048b9cc2739c58454d8bb9e7636c31091c3a13"
+    }
+  ],
+  "access_declaration": {
+    "at": "2026-10-19T12:45:44.714989+08:00",
+    "Mechanism_B_targets_seen": 0,
+    "ODB_B_targets_seen": 0,
+    "Mechanism_native_thread_id": "[internal record]",
+    "ODB_native_thread_id": "[internal record]",
+    "ODB_declaration": {
+      "evidence_kind": "DOCUMENT",
+      "file_type": ".json",
+      "hash_status": "HASH_VERIFIED",
+      "mtime_ns": 1792385016852956400,
+      "path": "archive asset [internal record]\\[internal record]\\B_not_accessed_ledger.json",
+      "producer": "stage4-odb",
+      "run_id": "run_001",
+      "sha256": "550f221637deaed5e2c113d359d3fa97fa13f465237f2beb0feb5ca9d5dddfe0",
+      "size_bytes": 605,
+      "task_id": "[internal record]",
+      "verification_method": "SHA256_SIZE_MTIME"
+    },
+    "real_ODB_result_message_id": "[internal record]",
+    "known_CAE_target_exposure": "None declared or observed: Gate0 input/log/runtime identity audit and A20 warnings only; not an omniscient access guarantee.",
+    "Mechanism_A_access": "All20 native/scalar/curve caches and original A-only preliminaries; no B targets.",
+    "Mechanism_access_ledger_sha256": "91db064c78eb6704c3aaede964c3d9896adeb30e406ae56e1a641b905b58df08",
+    "qualification": "Post-computation staged target reveal; not independent external/experimental validation.",
+    "arithmetic_QA_note": "All20 CSV normalized clocks are1344.0000000000002s. Replaced exact-equality clock assertion by absolute1e-9s round-trip check before freeze; no target-response tolerance/formula/source-data changed."
+  },
+  "scope": "Numbers formed after measured singles; not pre-solver or raw-sequence predictions. Primary M2 slope remains1. Separate real ODB ack and Hub release still required."
+}

@@ -1,0 +1,13 @@
+sequence,metric,resolutions,RES0,RES1,RES2,RES1_to_RES2_pct,scope
+A,teacher_u2_range,0 | 1 | 2,0.0001753604881287174,0.00018424250367843342,0.00023284833878278732,26.381445179005933,"terminal response export, paired within one sequence, denominator abs(RES1)"
+A,bow,0 | 1 | 2,0.00014780971276028864,0.00015662994195128662,0.00020443988567839824,30.524140615452037,"terminal response export, paired within one sequence, denominator abs(RES1)"
+A,S11_bottom_max,0 | 1 | 2,8849858.5,7937136.5,7063906.25,-11.001829816080397,"terminal response export, paired within one sequence, denominator abs(RES1)"
+A,PEEQ_max,0 | 1 | 2,0.1576092392206192,0.1603105515241623,0.16193552315235138,1.0136398463729122,"terminal response export, paired within one sequence, denominator abs(RES1)"
+A,PE11_moment,0 | 1 | 2,0.0049845712220163586,0.010693151689036737,0.05318466024646052,397.37123154241453,"terminal response export, paired within one sequence, denominator abs(RES1)"
+A,S11_mean,0 | 1 | 2,-7.446359889332314,-6.465870976234167,-5.611207356177448,13.218074149609615,"terminal response export, paired within one sequence, denominator abs(RES1)"
+B,teacher_u2_range,0 | 1 | 2,7.611840919707902e-05,8.411998351220973e-05,0.00010355621088820044,23.105362797853626,"terminal response export, paired within one sequence, denominator abs(RES1)"
+B,bow,0 | 1 | 2,2.5412598491545395e-05,3.0948391270807626e-05,6.969560932657957e-05,125.19945775766584,"terminal response export, paired within one sequence, denominator abs(RES1)"
+B,S11_bottom_max,0 | 1 | 2,1178925.0625,901369.90625,628149.75,-30.311657218143342,"terminal response export, paired within one sequence, denominator abs(RES1)"
+B,PEEQ_max,0 | 1 | 2,0.15593135356903076,0.15796983242034912,0.15852481126785278,0.35131951398599554,"terminal response export, paired within one sequence, denominator abs(RES1)"
+B,PE11_moment,0 | 1 | 2,-0.005824882850736666,-0.0036615425118154215,0.0332336022791114,1007.6393943773692,"terminal response export, paired within one sequence, denominator abs(RES1)"
+B,S11_mean,0 | 1 | 2,-1.919349343436861,-1.7795728294708812,-1.6928400212548307,4.873799306198597,"terminal response export, paired within one sequence, denominator abs(RES1)"

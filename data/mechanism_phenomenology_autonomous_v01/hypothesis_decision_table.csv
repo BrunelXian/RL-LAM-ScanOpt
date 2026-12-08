@@ -1,0 +1,9 @@
+hypothesis,statement,decision,evidence_and_boundary
+H1,G_m主要关联global U2 mode,NOT_SUPPORTED,U2确实低维，但G-U2低频rho在N12/16/24/40为约0.467/0.416/-0.127/0.488；G也关联S11高频，不能确认尺度专属性。
+H2,R_local主要关联local S11 organisation,NOT_SUPPORTED,R-S11高频rho约0.071/0.052/0.310/-0.186；方向随N变，并不比其与U2关联更稳定。
+H3,tau_neighbor比简单jump更解释residual stress,NOT_SUPPORTED,tau与局部应力指标负相关较一致，但tau-only留来源/批次不稳定胜过mean-jump；固定3.6秒时序不能识别独立时间机制。
+H4,G_m × R_local有可复用interaction,PARTIALLY_SUPPORTED,部分N的系数和R²项可见结构；交互模型未在各分组验证稳定胜过线性项，不能提炼普适协同设计原则。
+H5,“跳得越远越好”被数据否定,SUPPORTED,mean jump与低频U2在各native N均正相关，与低变形目标相反；pooling可反转。不是所有远跳都差，而是单调万能规则被反例否定。
+H6,低U2必然伴随低residual stress,NOT_SUPPORTED,每个native N均出现低U2四分位与高|S11|四分位重合，数量5/5/12/2；N32辅助还有45例。
+H7,global input→global response且local input→local response的多尺度对应,NOT_SUPPORTED,输出频谱尺度差别存在；输入尺度的对应专属性、跨N方向和留源稳健性未同时成立。
+H8,同一descriptor在不同N作用改变,SUPPORTED,G、R的关联方向/幅度变化，tau斜率量级也随N变；这是条件化统计关系，不是N本身的因果，因为宽度、相对频率和对流设置共变。
