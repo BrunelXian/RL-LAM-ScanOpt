@@ -1,0 +1,63 @@
+{
+  "font": "DejaVu Sans",
+  "size": [
+    9.5,
+    4.6
+  ],
+  "light": {
+    "bg": "#faf9f4",
+    "ink": "#263737",
+    "muted": "#546363",
+    "grid": "#d1d7ce",
+    "groups": [
+      "#236b65",
+      "#985529",
+      "#665d91",
+      "#46698d"
+    ]
+  },
+  "dark": {
+    "bg": "#192526",
+    "ink": "#e6ece5",
+    "muted": "#bcc8bd",
+    "grid": "#465354",
+    "groups": [
+      "#88c8b5",
+      "#e3a578",
+      "#bbaddc",
+      "#93b8df"
+    ]
+  },
+  "titles": [
+    "From historical curves to a conditional field relation",
+    "Who handed evidence to whom?",
+    "How a claim changed under test",
+    "Reverse time or reflect the track coordinates",
+    "A swap preserves the earlier event prefix",
+    "Signed through-thickness plastic contributions",
+    "Lengthwise weight of an axial plastic moment",
+    "Bow relative to the endpoint chord",
+    "Four baselines, 28 perturbations",
+    "Where the fixed-slope relation misses",
+    "Two double swaps per background",
+    "G3_C34: regional cancellation over time",
+    "The bow amplitude changes with time resolution",
+    "Trace a number back to its field and model"
+  ],
+  "files": [
+    "timeline",
+    "agenthub",
+    "hypothesis-revision",
+    "reversal-mirror",
+    "shared-prefix",
+    "pe11-integral",
+    "green-kernel",
+    "signed-bow",
+    "delta-scatter",
+    "residuals",
+    "non-additivity",
+    "g3-c34-cancellation",
+    "time-resolution",
+    "evidence-chain"
+  ]
+}
