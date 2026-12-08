@@ -32,5 +32,7 @@ Mechanism coordinated interpretation; CAE inspected or prepared the numerical ca
 
 The release covers related simulations on a supported 2D section. Time-step sensitivity, solver warnings and the inherited radiation temperature reference limit physical interpretation. Physical-specimen validation remains open. Original ODBs have identity records; the public final-field subsets enable numerical reproduction today.
 
-**Historical repositories** · [RL-LAM-ScanOpt](https://github.com/BrunelXian/RL-LAM-ScanOpt) · [Stage 4](https://github.com/BrunelXian/RL-LAM-ScanOpt-Stage4) · [Additional Stage 4 repository](https://github.com/BrunelXian/BrunelXian-RL-LAM-ScanOpt-Stage4)
+**Official project repository:** [RL-LAM-ScanOpt](https://github.com/BrunelXian/RL-LAM-ScanOpt) · [Stage 5 research branch](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery)
+
+**Stage 4 history:** [Stage 4 repository](https://github.com/BrunelXian/RL-LAM-ScanOpt-Stage4) · [Additional Stage 4 repository](https://github.com/BrunelXian/BrunelXian-RL-LAM-ScanOpt-Stage4)
 

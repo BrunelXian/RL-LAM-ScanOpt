@@ -16,11 +16,13 @@ The 32 ODB originals have separate input, cache and receipt identities; public r
 
 A future paper can cite a commit and register the confirmed bibliographic details. A future experimental deposit should link its specimen, fixture state, measurement unit, uncertainty and clock to the model case. Authorship, venue, DOI, final experimental matrix and reuse licence remain open. [Publication and citation](docs/PUBLICATION_STATUS.md) · [Experimental interface](experiments/README.md)
 
-## GitHub delivery
+## Official repository and migration record
 
-**PASS_STAGE5_GITHUB_RESEARCH_ARCHIVE_PUBLISHED** · 8 December 2026
+**8 December 2026.** The project's official Stage 5 publication is in the original repository on `stage5/agentic-scientific-discovery`. The project default branch continues to point to the Stage 3 work. [Project repository](https://github.com/BrunelXian/RL-LAM-ScanOpt) · [Stage 5 branch](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery)
 
-The public default branch is `main` in [BrunelXian/RL-LAM-ScanOpt-Research](https://github.com/BrunelXian/RL-LAM-ScanOpt-Research). Its independently verified scientific-content commit is [6a2648093f1c755f951e3aeb2e5a32b03fea4ccd](https://github.com/BrunelXian/RL-LAM-ScanOpt-Research/tree/6a2648093f1c755f951e3aeb2e5a32b03fea4ccd). A fresh GitHub clone provided all 309 tracked files at that checkpoint. Canonical bytes matched, the public Git tree matched every blob, and running the public checkout reproduced the local scientific acceptance record. The subsequent documentation commit records this receipt and pins LF checkout for text across platforms.
+The new branch received the six original publication commits with their existing identities. Its initial tip was the frozen 311-file release, `42e86c553352554aa43abc5d7d3ccb4ddf5937be`. A fresh clone of the branch reproduced all 311 files byte for byte and returned the complete frozen scientific acceptance record, including the 32-field reductions and eight quartet checks. The following documentation commit updates only the two README navigation footers, this report and the repository/citation guidance. The frozen revision remains a permanent reference for the scientific artifacts. [Frozen release in the official repository](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/42e86c553352554aa43abc5d7d3ccb4ddf5937be)
 
-The English and Chinese pages both served rendered GitHub articles with links and the data figure. The PE11 methods page served its mathematics with GitHub math markup. An independent direct download of G3_C12's field NPZ matched the release SHA-256. The historical repositories were only queried. [Remote readback receipt](evidence/independent-verification/GITHUB_READBACK.json) · [Delivery commit history](https://github.com/BrunelXian/RL-LAM-ScanOpt-Research/commits/main/STAGE5_GITHUB_PUBLICATION_REPORT.md)
+### Historical migration source
+
+The standalone repository holds the original delivery as a backup. At its earlier 309-file scientific checkpoint, the original review verified the public Git tree, both rendered README pages, the methods page and a downloaded G3_C12 field. The subsequent freeze recorded that review and fixed canonical checkout line endings. The historical receipt identifies the host used for that review. [Frozen backup](https://github.com/BrunelXian/RL-LAM-ScanOpt-Research/tree/42e86c553352554aa43abc5d7d3ccb4ddf5937be) · [Original readback receipt](evidence/independent-verification/GITHUB_READBACK.json)
 

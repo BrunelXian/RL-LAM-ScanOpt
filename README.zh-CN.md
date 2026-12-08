@@ -31,5 +31,7 @@ Mechanism 协调科学判断，CAE 核查模型与执行，ODB 独立核对原�
 
 本批结果来自二维受约束模型。时间增量、塑性警告和历史辐射温标限制幅值解释，实物实验尚无验证结果。公开的终态场子集可用于复算；完整 ODB 另行登记保管。
 
-**历史仓库** · [RL-LAM-ScanOpt](https://github.com/BrunelXian/RL-LAM-ScanOpt) · [Stage 4](https://github.com/BrunelXian/RL-LAM-ScanOpt-Stage4) · [另一个 Stage 4 历史仓库](https://github.com/BrunelXian/BrunelXian-RL-LAM-ScanOpt-Stage4)
+**全项目权威仓库** · [RL-LAM-ScanOpt](https://github.com/BrunelXian/RL-LAM-ScanOpt) · [Stage 5 科研分支](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery)
+
+**Stage 4 历史仓库** · [Stage 4](https://github.com/BrunelXian/RL-LAM-ScanOpt-Stage4) · [另一个 Stage 4 历史仓库](https://github.com/BrunelXian/BrunelXian-RL-LAM-ScanOpt-Stage4)
 
