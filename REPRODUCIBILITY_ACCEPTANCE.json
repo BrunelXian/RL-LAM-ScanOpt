@@ -1,0 +1,134 @@
+{
+  "checks": "PASS",
+  "claim_rows": 24,
+  "evidence_records": 395,
+  "public_evidence_projections": 193,
+  "external_identity_records": 202,
+  "public_source_files": 178,
+  "numerical_csvs": 94,
+  "bottom_observations": 165450,
+  "public_source_csvs_checked": 98,
+  "source_csv_data_rows": 268435,
+  "dictionary_fields": 1855,
+  "local_links_checked": 417,
+  "figure_pairs": 14,
+  "pre_hub_studies": 5,
+  "numbered_runs": 10,
+  "public_case_fields": 32,
+  "cohort_inventory": 1368,
+  "mechanism_cohort": 1228,
+  "reduction": {
+    "field_cases": 32,
+    "variants": 28,
+    "direction_agreements": 28,
+    "overall": {
+      "n": 28,
+      "MAE_um": 3.3598226646557885,
+      "RMSE_um": 4.276695841006954,
+      "bias_um": -0.4980103075150664,
+      "maximum_absolute_um": 9.247411099575913,
+      "worst_case": "G3_C12"
+    },
+    "backgrounds": {
+      "G1": {
+        "n": 7,
+        "MAE_um": 3.2491155512027663,
+        "RMSE_um": 3.884199408653857,
+        "bias_um": -0.06126583332046336,
+        "maximum_absolute_um": 7.483914626307005,
+        "worst_case": "G1_S1"
+      },
+      "G2": {
+        "n": 7,
+        "MAE_um": 2.223868669894825,
+        "RMSE_um": 3.0330341300517363,
+        "bias_um": -0.3610492326844711,
+        "maximum_absolute_um": 5.656716686609343,
+        "worst_case": "G2_S1"
+      },
+      "G3": {
+        "n": 7,
+        "MAE_um": 3.0961909475099185,
+        "RMSE_um": 4.484665174345332,
+        "bias_um": 2.284759749747747,
+        "maximum_absolute_um": 9.247411099575913,
+        "worst_case": "G3_C12"
+      },
+      "G4": {
+        "n": 7,
+        "MAE_um": 4.870115490015645,
+        "RMSE_um": 5.363020274035257,
+        "bias_um": -3.8544859138030785,
+        "maximum_absolute_um": 8.633532226120224,
+        "worst_case": "G4_S2"
+      }
+    },
+    "quartets": {
+      "G1_C12": {
+        "J_b_final_um": -0.07844004512999625,
+        "J_C_final_um": -0.09761880965229963,
+        "A_C_final_um": 0.6031598721281595,
+        "V_C_first_endpoint_to_final_um": 1.5613752917296702,
+        "eta_x": 0.8381543365810026,
+        "eta_t_first_endpoint_to_final": 0.9374789583453536
+      },
+      "G1_C34": {
+        "J_b_final_um": 43.66989173670245,
+        "J_C_final_um": 41.228259729115265,
+        "A_C_final_um": 164.5373664071252,
+        "V_C_first_endpoint_to_final_um": 295.2119185071396,
+        "eta_x": 0.7494291987930475,
+        "eta_t_first_endpoint_to_final": 0.8603435120858185
+      },
+      "G2_C12": {
+        "J_b_final_um": 0.4282189658608786,
+        "J_C_final_um": 0.6041087859716754,
+        "A_C_final_um": 1.484708342986965,
+        "V_C_first_endpoint_to_final_um": 2.160656596655918,
+        "eta_x": 0.5931128232523314,
+        "eta_t_first_endpoint_to_final": 0.7204049977652978
+      },
+      "G2_C34": {
+        "J_b_final_um": -69.58241061573585,
+        "J_C_final_um": -68.96672548379456,
+        "A_C_final_um": 121.76678730336283,
+        "V_C_first_endpoint_to_final_um": 202.65460933176993,
+        "eta_x": 0.43361628395455,
+        "eta_t_first_endpoint_to_final": 0.6596834105515582
+      },
+      "G3_C12": {
+        "J_b_final_um": -1.7735961348109868,
+        "J_C_final_um": -2.1121013760609912,
+        "A_C_final_um": 9.555241409345458,
+        "V_C_first_endpoint_to_final_um": 13.04676786929149,
+        "eta_x": 0.7789588681668198,
+        "eta_t_first_endpoint_to_final": 0.8381130562587692
+      },
+      "G3_C34": {
+        "J_b_final_um": -5.591382165845687,
+        "J_C_final_um": -5.540389949200403,
+        "A_C_final_um": 161.23288613453812,
+        "V_C_first_endpoint_to_final_um": 213.614340918174,
+        "eta_x": 0.9656373455687116,
+        "eta_t_first_endpoint_to_final": 0.9740635861553779
+      },
+      "G4_C12": {
+        "J_b_final_um": 4.320614787315662,
+        "J_C_final_um": 4.576429988156633,
+        "A_C_final_um": 17.328757295358464,
+        "V_C_first_endpoint_to_final_um": 19.973836731802503,
+        "eta_x": 0.7359054714568345,
+        "eta_t_first_endpoint_to_final": 0.7708787725859829
+      },
+      "G4_C34": {
+        "J_b_final_um": -55.44935114172608,
+        "J_C_final_um": -54.5619044516875,
+        "A_C_final_um": 103.9031268845353,
+        "V_C_first_endpoint_to_final_um": 152.96362646229971,
+        "eta_x": 0.47487716599404517,
+        "eta_t_first_endpoint_to_final": 0.6433014454901298
+      }
+    },
+    "scope": "Observed final FEA PE11 with background-specific FEA calibration"
+  }
+}
