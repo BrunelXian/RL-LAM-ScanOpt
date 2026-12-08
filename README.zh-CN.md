@@ -33,5 +33,5 @@ Mechanism 协调科学判断，CAE 核查模型与执行，ODB 独立核对原�
 
 **全项目权威仓库** · [RL-LAM-ScanOpt](https://github.com/BrunelXian/RL-LAM-ScanOpt) · [Stage 5 科研分支](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery)
 
-**Stage 4 历史仓库** · [Stage 4](https://github.com/BrunelXian/RL-LAM-ScanOpt-Stage4) · [另一个 Stage 4 历史仓库](https://github.com/BrunelXian/BrunelXian-RL-LAM-ScanOpt-Stage4)
+**Stage 4 历史资料** · [公开的 Stage 4 仓库](https://github.com/BrunelXian/BrunelXian-RL-LAM-ScanOpt-Stage4)。历史仓库 `BrunelXian/RL-LAM-ScanOpt-Stage4` 需要协作者权限。
 

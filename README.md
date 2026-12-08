@@ -34,5 +34,5 @@ The release covers related simulations on a supported 2D section. Time-step sens
 
 **Official project repository:** [RL-LAM-ScanOpt](https://github.com/BrunelXian/RL-LAM-ScanOpt) · [Stage 5 research branch](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery)
 
-**Stage 4 history:** [Stage 4 repository](https://github.com/BrunelXian/RL-LAM-ScanOpt-Stage4) · [Additional Stage 4 repository](https://github.com/BrunelXian/BrunelXian-RL-LAM-ScanOpt-Stage4)
+**Stage 4 history** · [Public Stage 4 repository](https://github.com/BrunelXian/BrunelXian-RL-LAM-ScanOpt-Stage4). The historical repository `BrunelXian/RL-LAM-ScanOpt-Stage4` requires collaborator access.
 
