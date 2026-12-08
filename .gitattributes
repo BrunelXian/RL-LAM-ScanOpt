@@ -1,0 +1,4 @@
+# Public content hashes are computed over canonical LF bytes.
+* text=auto eol=lf
+*.npz binary
+

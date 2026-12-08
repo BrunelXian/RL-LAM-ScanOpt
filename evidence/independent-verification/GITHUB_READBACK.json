@@ -1,0 +1,35 @@
+{
+  "science_commit": "6a2648093f1c755f951e3aeb2e5a32b03fea4ccd",
+  "method": "fresh GitHub clone; canonical tracked bytes checked",
+  "checked_files": 309,
+  "repository": "https://github.com/BrunelXian/RL-LAM-ScanOpt-Research",
+  "branch": "main",
+  "pages": {
+    "github-home": {
+      "article_bytes": 11496,
+      "headings": 4,
+      "links": 35,
+      "picture": true,
+      "github_math": false
+    },
+    "github-model": {
+      "article_bytes": 15853,
+      "headings": 5,
+      "links": 19,
+      "picture": false,
+      "github_math": true
+    },
+    "github-zh": {
+      "article_bytes": 10748,
+      "headings": 4,
+      "links": 36,
+      "picture": true,
+      "github_math": false
+    }
+  },
+  "direct_case": "G3_C12",
+  "direct_case_sha256": "7c4b4561b33001aa7509b829ef722b7073915b2342047b252626f10ff320b931",
+  "remote_copy_validation": "PASS",
+  "local_links": 417,
+  "physical_validation": "outstanding"
+}

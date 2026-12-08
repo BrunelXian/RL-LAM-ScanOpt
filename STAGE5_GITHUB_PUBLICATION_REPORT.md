@@ -18,5 +18,9 @@ A future paper can cite a commit and register the confirmed bibliographic detail
 
 ## GitHub delivery
 
-The new public repository is [BrunelXian/RL-LAM-ScanOpt-Research](https://github.com/BrunelXian/RL-LAM-ScanOpt-Research). The release is built on an independent main branch. Remote readback results are recorded after transfer.
+**PASS_STAGE5_GITHUB_RESEARCH_ARCHIVE_PUBLISHED** · 8 December 2026
+
+The public default branch is `main` in [BrunelXian/RL-LAM-ScanOpt-Research](https://github.com/BrunelXian/RL-LAM-ScanOpt-Research). Its independently verified scientific-content commit is [6a2648093f1c755f951e3aeb2e5a32b03fea4ccd](https://github.com/BrunelXian/RL-LAM-ScanOpt-Research/tree/6a2648093f1c755f951e3aeb2e5a32b03fea4ccd). A fresh GitHub clone provided all 309 tracked files at that checkpoint. Canonical bytes matched, the public Git tree matched every blob, and running the public checkout reproduced the local scientific acceptance record. The subsequent documentation commit records this receipt and pins LF checkout for text across platforms.
+
+The English and Chinese pages both served rendered GitHub articles with links and the data figure. The PE11 methods page served its mathematics with GitHub math markup. An independent direct download of G3_C12's field NPZ matched the release SHA-256. The historical repositories were only queried. [Remote readback receipt](evidence/independent-verification/GITHUB_READBACK.json) · [Delivery commit history](https://github.com/BrunelXian/RL-LAM-ScanOpt-Research/commits/main/STAGE5_GITHUB_PUBLICATION_REPORT.md)
 
