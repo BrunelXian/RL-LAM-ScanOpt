@@ -1,0 +1,91 @@
+{
+  "canvas_width": 800,
+  "font": "Lato, 'Segoe UI', Arial, sans-serif",
+  "title_font": "'Comic Neue', 'Trebuchet MS', 'Segoe UI', sans-serif",
+  "themes": {
+    "light": {
+      "paper": "#fffefa",
+      "ink": "#242d2b",
+      "secondary": "#475a54",
+      "rule": "#a7b8ae",
+      "positive": "#3b746e",
+      "negative": "#955e48",
+      "fill": "#e1eee7",
+      "warm": "#f2e5d7",
+      "pale": "#eef1ea"
+    },
+    "dark": {
+      "paper": "#171e1c",
+      "ink": "#eff5ee",
+      "secondary": "#c4d2c9",
+      "rule": "#73877b",
+      "positive": "#91c8bc",
+      "negative": "#e7ac90",
+      "fill": "#29473e",
+      "warm": "#4a3830",
+      "pale": "#26332e"
+    }
+  },
+  "figures": {
+    "research-evolution": [
+      "How the question changed",
+      "Schematic • Stage 1–5",
+      "Five research stages from thermal-memory proxies to field-based mechanism investigations, with paired scientific and computational methods."
+    ],
+    "order-and-teacher": [
+      "One set of tracks, two histories",
+      "Schematic • six illustrative tracks",
+      "Two permutations visit the same six tracks in different orders. The changing thermal and plastic state motivates FEA teacher evaluation and surrogate-assisted search."
+    ],
+    "fixed-n-comparison": [
+      "Shape depends on scan order",
+      "Stage 2 • full N32 • final ROI pure U2 range (µm)",
+      "Selected engineering strategies and the best observed GNN/RL-family candidate. The best measured engineering baseline was odd-even. Pool sizes differ."
+    ],
+    "variable-n-pools": [
+      "Variable-N teacher evidence",
+      "Stage 3 • Run78 native freeze and PPO addendum",
+      "Native and PPO record counts and observed minimum U2 ranges at N12, N16, N24 and N40. Every native pool has a lower observed minimum than its PPO counterpart."
+    ],
+    "reversal-results": [
+      "Reversing the order changes the cooled shape",
+      "Run006 • N40 pilot/RES0 • final displacement (µm)",
+      "The original and reflected orders produce approximately 148 µm of signed bow. Time reversal with or without reflection gives about 12 µm."
+    ],
+    "teacher-section": [
+      "The N40 heat-input teacher",
+      "Schematic • pilot/RES0 • section enlarged in thickness",
+      "Pre-partitioned 84 × 3 mm SS316L plate in plane strain with one end fixed in both in-plane translations and the other fixed only vertically."
+    ],
+    "kernel-and-derivative": [
+      "Which material points contribute to bow?",
+      "Analytical functions • reference coordinate ξ = (x − xₘᵢₙ)/L",
+      "K/L is symmetric and zero at either end. Its derivative with respect to ξ equals dK/dx; that derivative changes sign at midspan."
+    ],
+    "calibration-errors": [
+      "What the background correction removes",
+      "Run009 • mean absolute bow error (µm) • 28 related variants",
+      "A local baseline and fixed unit slope reduce aggregate error to 3.360 µm. The fitted-slope aggregate includes the eight examples used to fit it."
+    ],
+    "native-pe11-sign": [
+      "Axial plastic strain and the thickness lever arm",
+      "Run009 • G1_B0 • cooled N40 pilot/RES0 field",
+      "Signs of the 4,032 native PE11 values are plotted at reference integration-point coordinates. Signed C11 subtotals above and below the centroid largely cancel, giving a net +18.115 µm."
+    ],
+    "bow-definition": [
+      "What the signed coefficient measures",
+      "Run009 • G1_B0 • 169 cooled bottom nodes on reference x",
+      "Measured nodal U2, the chord plus b times the parabolic shape function and their residual. The chord coincides with zero at display precision for these supports. The signed midpoint coefficient is +12.039 µm."
+    ],
+    "boundary-alignment": [
+      "Changing support changes the apparent range",
+      "N24 boundary comparison • BC-C / BC-A • 105 bottom nodes per case",
+      "At ten matched orders, raw bottom U2 range ratios span 2.901 to 8.429. Normal-distance range ratios after alignment to the deformed endpoint chord span 0.973 to 1.008, with identical rank order."
+    ],
+    "regional-interaction": [
+      "Regional interactions can cancel at final cooling",
+      "Run010 • G3_C34 • endpoint 81 • signed C11 interaction (µm)",
+      "Interactions in the 40 track columns and two edges have absolute sum 161.233 µm but signed sum −5.540 µm."
+    ]
+  }
+}
