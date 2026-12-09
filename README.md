@@ -24,10 +24,8 @@ $$
 2. Can an order descriptor retain enough information about which regions are hot, restrained or already plastically deformed when the next track is heated? Reversal and mirror tests separate features that lose the arrow of time from those that retain it.
 3. Can a signed, spatially weighted field explain the direction and magnitude of a shape change within the same numerical background? How does a second local change depend on the first, and which of these effects could a specimen test resolve?
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/order-and-teacher.svg">
-  <img src="assets/research-portal/light/order-and-teacher.svg" alt="Schematic of the same tracks visited in different orders and the feedback from FEA teacher labels to surrogate selection.">
-</picture>
+[![Schematic of the same tracks visited in different orders and the feedback from FEA teacher labels to surrogate selection.](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)
+[![Schematic of the same tracks visited in different orders and the feedback from FEA teacher labels to surrogate selection.](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)
 
 *Schematic. Changing order can change local preheat, subsequent plastic flow and stress redistribution. The resulting temperature, stress and strain histories vary together.* [FE assumptions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
 
@@ -37,10 +35,8 @@ $$
 
 The first study changed the policy while keeping its environment cheap. The next changed the evaluator while keeping track geometry fixed. Variable-N tests then changed the geometry too. Each transition changed what counted as evidence. An episode, a teacher job, a comparison at matched N and a controlled field perturbation are four different units in this history.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/research-evolution.svg">
-  <img src="assets/research-portal/light/research-evolution.svg" alt="Two parallel histories, from a thermal proxy to a field-based mechanism study, and from conventional search to hypothesis review with human-authorised solves.">
-</picture>
+[![Two parallel histories, from a thermal proxy to a field-based mechanism study, and from conventional search to hypothesis review with human-authorised solves.](assets/research-portal/light/research-evolution.svg#gh-light-mode-only)](assets/research-portal/light/research-evolution.svg#gh-light-mode-only)
+[![Two parallel histories, from a thermal proxy to a field-based mechanism study, and from conventional search to hypothesis review with human-authorised solves.](assets/research-portal/dark/research-evolution.svg#gh-dark-mode-only)](assets/research-portal/dark/research-evolution.svg#gh-dark-mode-only)
 
 | Stage and entry point | Scientific question and turning point | How the work was conducted |
 |---|---|---|
@@ -60,10 +56,8 @@ The earliest cell-by-cell formulation gave the agent control at a finer scale th
 
 The action mask exposes only admissible, unvisited stripes. Completing coverage or exhausting valid stripes ends the episode. Five invalid choices also end it, and the default step limit is twice the stripe count. The training entry uses MaskablePPO with a convolutional image policy. The training report records 1,792 episodes and full coverage in the reported evaluation. Proxy peak was 0.555 for raster, 0.292 for random, 0.326 for cool-first greedy and 0.512 for PPO. This made full coverage an inadequate test of a thermal planning policy. [Training entry](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/train_maskable_ppo.py) · [Comparison and training snapshot](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/environment.svg">
-  <img src="assets/research-methods/light/environment.svg" alt="Illustrated target, visited and thermal channels beside the stripe legality rule. The grid is schematic.">
-</picture>
+[![Illustrated target, visited and thermal channels beside the stripe legality rule. The grid is schematic.](assets/research-methods/light/environment.svg#gh-light-mode-only)](assets/research-methods/light/environment.svg#gh-light-mode-only)
+[![Illustrated target, visited and thermal channels beside the stripe legality rule. The grid is schematic.](assets/research-methods/dark/environment.svg#gh-dark-mode-only)](assets/research-methods/dark/environment.svg#gh-dark-mode-only)
 
 <a name="reward"></a>
 
@@ -88,10 +82,8 @@ In the directional-primitive test, the mean number of affected cells fell from 2
 
 The next diagnostic asked whether a selector could distinguish candidate next moves before more training. The April 22 record describes three state planes, four candidate previews and four score planes (11 channels). The preview score minimum agreed with the globally coolest selector in 0.525 of comparisons and the mean score margin 0.0292, with the tenth percentile at zero. Completing each candidate prefix by rollout gave a median best–second gap of 0.214 and cross-restart pairwise consistency of 0.556. Median gaps shrank from 0.751 early to 0.215 in the middle and 0.036 late. The team paused selector training. These statistics survive in the contemporary report. The per-candidate ranking exports and full preview implementation could not be independently recovered in this review. [April 22 diagnostic record](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/TODAY_SUMMARY_2026-04-22.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/reward.svg">
-  <img src="assets/research-methods/light/reward.svg" alt="20 random masked rollouts: 68.7% progress, 25.1% thermal and 6.2% travel in absolute reward. The later terminal reward is identified separately.">
-</picture>
+[![20 random masked rollouts: 68.7% progress, 25.1% thermal and 6.2% travel in absolute reward. The later terminal reward is identified separately.](assets/research-methods/light/reward.svg#gh-light-mode-only)](assets/research-methods/light/reward.svg#gh-light-mode-only)
+[![20 random masked rollouts: 68.7% progress, 25.1% thermal and 6.2% travel in absolute reward. The later terminal reward is identified separately.](assets/research-methods/dark/reward.svg#gh-dark-mode-only)](assets/research-methods/dark/reward.svg#gh-dark-mode-only)
 
 <a name="bilevel"></a>
 
@@ -103,10 +95,8 @@ The first 46-entry export reserved budget for 7 engineering anchors, 10 proxy-be
 
 A subsequent masked-teacher **design document** proposed dense travel and recent-track thermal penalties during an episode, followed by a terminal score relative to a baseline evaluated on the same mask. It proposed normalized U3, plastic area above PEEQ 0.002, residual Mises and preheat variance. Reusing a baseline requires matching the active domain and solver configuration. U3 is the component named in that proposal. The later two-dimensional production labels use U2, and the implemented Stage 3 PPO environment has zero reward on legal intermediate steps. [Masked reward proposal](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/stage2_reward_design_masked_teacher.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/bilevel.svg">
-  <img src="assets/research-methods/light/bilevel.svg" alt="Inner permutation screening and sparse teacher evaluation, with the six strata in the first 46-entry export.">
-</picture>
+[![Inner permutation screening and sparse teacher evaluation, with the six strata in the first 46-entry export.](assets/research-methods/light/bilevel.svg#gh-light-mode-only)](assets/research-methods/light/bilevel.svg#gh-light-mode-only)
+[![Inner permutation screening and sparse teacher evaluation, with the six strata in the first 46-entry export.](assets/research-methods/dark/bilevel.svg#gh-dark-mode-only)](assets/research-methods/dark/bilevel.svg#gh-dark-mode-only)
 
 <a name="teacher"></a>
 
@@ -118,10 +108,8 @@ For the documented N40 pilot/RES0 case, a pre-partitioned SS316L plane-strain st
 
 A production N32 multilag job shows the acceptance rule in practice. It finished all 32 scan steps and failed at the start of final cooling. Restart output had been disabled, so the run could supply neither a restart from the last scan nor the requested cooled displacement label. A revised deck introduced a 10 s cooling transition. Its production note records a passed data check and a formal start. A completed final frame would still be required to rank that revision. [Original job and restart notes](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/eca63f11c88a533d61e50b40e8da400d90fe5e40/docs/abaqus_teacher_production_run_notes.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/teacher.svg">
-  <img src="assets/research-methods/light/teacher.svg" alt="Schematic track-to-event map for permutation (2,0,1), followed by solver completion, final-frame identity and field extraction.">
-</picture>
+[![Schematic track-to-event map for permutation (2,0,1), followed by solver completion, final-frame identity and field extraction.](assets/research-methods/light/teacher.svg#gh-light-mode-only)](assets/research-methods/light/teacher.svg#gh-light-mode-only)
+[![Schematic track-to-event map for permutation (2,0,1), followed by solver completion, final-frame identity and field extraction.](assets/research-methods/dark/teacher.svg#gh-dark-mode-only)](assets/research-methods/dark/teacher.svg#gh-dark-mode-only)
 
 <a name="search"></a>
 
@@ -152,10 +140,8 @@ For a complete N32 order the teacher applied the prescribed heat sequence, check
 
 Method C proposed legal next tracks using spatial separation and recent-neighbour information. A surrogate screened larger pools; graph and policy methods supplied additional permutations. On six matched masks Method C beat raster five times and beat the strongest deterministic comparison zero times. In the full-32 comparison **9 engineering baselines and 234 GNN/RL-family candidates** carried comparable labels. Their observed minima differ by 52.8% relative to odd–even. Unequal pool sizes preclude an equal-budget algorithm comparison. On 40 masked cases the full-32 displacement guard (78.362 µm) admitted 0/40; the PEEQ guard admitted 28/40, leaving 0/40 jointly feasible. [Frozen quantitative record](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Per-order N32 legacy rows](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_combined552_plus_N32_teacher_dataset.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/fixed-n-comparison.svg">
-  <img src="assets/research-portal/light/fixed-n-comparison.svg" alt="Stage 2 observed final displacement ranges under the corrected N32 metric; odd–even is a strong engineering control and the compared families have unequal budgets.">
-</picture>
+[![Stage 2 observed final displacement ranges under the corrected N32 metric; odd–even is a strong engineering control and the compared families have unequal budgets.](assets/research-portal/light/fixed-n-comparison.svg#gh-light-mode-only)](assets/research-portal/light/fixed-n-comparison.svg#gh-light-mode-only)
+[![Stage 2 observed final displacement ranges under the corrected N32 metric; odd–even is a strong engineering control and the compared families have unequal budgets.](assets/research-portal/dark/fixed-n-comparison.svg#gh-dark-mode-only)](assets/research-portal/dark/fixed-n-comparison.svg#gh-dark-mode-only)
 
 <a name="learning"></a>
 
@@ -167,10 +153,8 @@ The Run06b “graph pointer” probe used heuristic selection and recorded train
 
 The Run26 pointer instead scored each possible next track from ten candidate features and the current prefix using a shared MLP. Visited nodes were masked. During 30 epochs of behavioural cloning, the observed prefix was supplied by the recorded order, and cross-entropy for the next recorded choice was weighted by 0.25 + 1.75 × the order reward. At generation time the model consumed its own choices. The 64 teacher cases in Run27 came from the earlier Run23/24 shortlist. A legal Run26 sample alone did not receive one of those labels. [Run26 training code](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/run_26_gnn_graph_pointer_policy_candidate_generation.py) · [Run27 teacher cohort](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_27_shortlist64_odb_teacher_validation/RUN_27_SHORTLIST64_ODB_TEACHER_VALIDATION_REPORT.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/algorithms.svg">
-  <img src="assets/research-methods/light/algorithms.svg" alt="Comparison of rule-based next-track choice, whole-order regression, prefix-conditioned imitation and terminal-reward policy training.">
-</picture>
+[![Comparison of rule-based next-track choice, whole-order regression, prefix-conditioned imitation and terminal-reward policy training.](assets/research-methods/light/algorithms.svg#gh-light-mode-only)](assets/research-methods/light/algorithms.svg#gh-light-mode-only)
+[![Comparison of rule-based next-track choice, whole-order regression, prefix-conditioned imitation and terminal-reward policy training.](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)
 
 ### What MaskablePPO received during training
 
@@ -196,10 +180,8 @@ Run78 froze the native **combined552**. The later teacher-evaluated PPO addendum
 
 PPO completed the policy-to-teacher chain and set **zero new per-N U2 records** against mature surrogate-assisted search. The bootstrap reference resampled the existing teacher library within N at matched budgets. It measures standing within that library. N32 inference and N64 policy lift remain exploratory outside the native freeze. [Addendum and ranking protocol](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3_ppo_final_pool_320_evidence_freeze/PPO_FINAL_POOL_320_EVIDENCE_FREEZE_REPORT.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/variable-n-pools.svg">
-  <img src="assets/research-portal/light/variable-n-pools.svg" alt="Evaluated native and PPO pool sizes by track count, paired with their smallest observed U2. The strong native search record survives at each N.">
-</picture>
+[![Evaluated native and PPO pool sizes by track count, paired with their smallest observed U2. The strong native search record survives at each N.](assets/research-portal/light/variable-n-pools.svg#gh-light-mode-only)](assets/research-portal/light/variable-n-pools.svg#gh-light-mode-only)
+[![Evaluated native and PPO pool sizes by track count, paired with their smallest observed U2. The strong native search record survives at each N.](assets/research-portal/dark/variable-n-pools.svg#gh-dark-mode-only)](assets/research-portal/dark/variable-n-pools.svg#gh-dark-mode-only)
 
 <a name="fea"></a>
 
@@ -220,15 +202,11 @@ ALE postponed the stop by two steps. Stabilisation in these settings brought it 
 
 A separate N24 study paired ten identical orders across supports BC-A and BC-C. Full U2 ranges changed by factors of 2.430–5.525 (BC-C/BC-A; rank correlation 0.96364). Bottom-edge ranks correlated at 0.95152 using the raw range and 1.00000 after endpoint-chord alignment. For A10, a raw bottom ratio of 8.42880 became 0.97285 after alignment. A stable shape ranking under this transformation coexists with strong sensitivity of absolute displacements. [Paired N24 responses · S4-006/007](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/N24-BC/s4_n24_boundary_recomputation.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/boundary-alignment.svg">
-  <img src="assets/research-portal/light/boundary-alignment.svg" alt="Ten N24 bottom-edge displacement-range ratios before and after chord alignment. The ten chord-normal ratios lie close to one; this comparison is specific to the paired supports.">
-</picture>
+[![Ten N24 bottom-edge displacement-range ratios before and after chord alignment. The ten chord-normal ratios lie close to one; this comparison is specific to the paired supports.](assets/research-portal/light/boundary-alignment.svg#gh-light-mode-only)](assets/research-portal/light/boundary-alignment.svg#gh-light-mode-only)
+[![Ten N24 bottom-edge displacement-range ratios before and after chord alignment. The ten chord-normal ratios lie close to one; this comparison is specific to the paired supports.](assets/research-portal/dark/boundary-alignment.svg#gh-dark-mode-only)](assets/research-portal/dark/boundary-alignment.svg#gh-dark-mode-only)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/teacher-section.svg">
-  <img src="assets/research-portal/light/teacher-section.svg" alt="Schematic of the supported 84 by 3 mm pre-partitioned N40 section; heat visits one region at a time while the left and right endpoints carry different restraints.">
-</picture>
+[![Schematic of the supported 84 by 3 mm pre-partitioned N40 section; heat visits one region at a time while the left and right endpoints carry different restraints.](assets/research-portal/light/teacher-section.svg#gh-light-mode-only)](assets/research-portal/light/teacher-section.svg#gh-light-mode-only)
+[![Schematic of the supported 84 by 3 mm pre-partitioned N40 section; heat visits one region at a time while the left and right endpoints carry different restraints.](assets/research-portal/dark/teacher-section.svg#gh-dark-mode-only)](assets/research-portal/dark/teacher-section.svg#gh-dark-mode-only)
 
 **The N40 pilot/RES0 model used for Run009.** Abaqus 2024; 2D plane strain; SS316L; 1,183 nodes and 1,008 coupled CPE4T elements. Four native integration points per element give 4,032 field samples. The 169 bottom nodes define the shape measurement. In G1_B0, left node 127 fixes U1 and U2; right node 3 fixes U2 and permits axial motion. The meshed plate exists before heating. The deck prescribes volumetric BF $8\times10^{10}$ in input units for 0.2 s per track, then 3.4 s cooling; after 40 pairs comes a 1,200 s final cooling step. Total elapsed model time is 1,344 s. BF alone does not specify laser power. [FE methods and exact decks’ identities](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
 
@@ -236,10 +214,8 @@ Temperature-dependent conductivity, density, elastic modulus, expansion, yield a
 
 **How stable are the amplitudes?** One v03 permutation changed signed bow from +42.5866 to −50.0843 µm when the suggested first cooling increment changed. At fixed mesh, RES1 → RES2 raised U2 range by 26.38% for A and 23.11% for B; B’s signed bow rose 125.20%. Run004 independently halved the maximum increment (M) or multiplied the initial increment by four (I) at fixed durations and DELTMX. Selected A−B signs persisted while magnitudes shifted. Run009 A20/B12 logged 33,034/19,188 warning headers, including extreme strain increments, skipped plasticity calculations and distortion. Completion of a job establishes a terminal field; absolute amplitudes still need convergence checks. [Warning counts, sign reversal and resolution checks · S5-C04–06](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/NUMERICAL_RELIABILITY.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/time-resolution.svg">
-  <img src="assets/research-portal/light/time-resolution.svg" alt="FEA data for two orders across RES0, RES1 and RES2 on the same mesh. Differences across time resolutions qualify the shape amplitudes.">
-</picture>
+[![FEA data for two orders across RES0, RES1 and RES2 on the same mesh. Differences across time resolutions qualify the shape amplitudes.](assets/research-portal/light/time-resolution.svg#gh-light-mode-only)](assets/research-portal/light/time-resolution.svg#gh-light-mode-only)
+[![FEA data for two orders across RES0, RES1 and RES2 on the same mesh. Differences across time resolutions qualify the shape amplitudes.](assets/research-portal/dark/time-resolution.svg#gh-dark-mode-only)](assets/research-portal/dark/time-resolution.svg#gh-dark-mode-only)
 
 
 <a name="discoveries"></a>
@@ -252,10 +228,8 @@ A favourable displacement rank reported how far the part moved, but carried no s
 
 The N32 results above demonstrate a shape response to order within one teacher. Raster visits consecutive neighbours, odd–even separates successive passes, center-out and edge-in reverse the timing of central and edge tracks, and maximin repeatedly selects a distant track. An optimised order can mix these motifs. Counting jumps describes the geometry of a route; the already heated and yielded material encountered at each visit depends on its preceding visits. The paired studies below ask which differences remain visible at final cooling.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/timeline.svg">
-  <img src="assets/research-portal/light/timeline.svg" alt="Stage 5 mechanism study, from the historical bottom-boundary database and failed descriptors to controlled field and double-swap comparisons.">
-</picture>
+[![Stage 5 mechanism study, from the historical bottom-boundary database and failed descriptors to controlled field and double-swap comparisons.](assets/research-portal/light/timeline.svg#gh-light-mode-only)](assets/research-portal/light/timeline.svg#gh-light-mode-only)
+[![Stage 5 mechanism study, from the historical bottom-boundary database and failed descriptors to controlled field and double-swap comparisons.](assets/research-portal/dark/timeline.svg#gh-dark-mode-only)](assets/research-portal/dark/timeline.svg#gh-dark-mode-only)
 
 Five pre-Hub studies narrowed the question. The bottom-boundary database inventoried **1,368 ODB entries** and 165,450 node observations. Spatial eligibility left 1,311 profiles; complete-order admission left **1,228 cases** (872 native, 351 auxiliary N32 and 5 contextual N64). v01 examined macro-dispersion with local grouping. v02 screened seven candidate laws; mean jump, neighbourhood revisit intervals, rank oscillation and prescribed thermal-memory descriptors had limited domains. Removing five N64 contexts gave the 1,223-case v02 scope. v03 compared design rules against simple controls: on a retrospective N40 holdout, LAW-04 achieved $R^2=0.81794$ and mean jump 0.82110. An identical order then reversed bow sign under a different increment. v04 sought directional PE at native integration points and varied time resolution. Earlier native pilot outputs lacked the components required for that test. [Five study dossiers](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/pre-hub) · [Seven laws and failure domains · S5-C01–05](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_discovery_v02/candidate_law_registry.csv)
 
@@ -268,10 +242,8 @@ A=(a_1,\ldots,a_N),\quad R=(a_N,\ldots,a_1),\quad
 M=(N-1-a_1,\ldots,N-1-a_N),\quad MR=(N-1-a_N,\ldots,N-1-a_1).
 $$
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/reversal-mirror.svg">
-  <img src="assets/research-portal/light/reversal-mirror.svg" alt="Schematic of A, time-reversed R, spatially reflected M and their composition MR. Reversal changes event order; reflection changes track labels.">
-</picture>
+[![Schematic of A, time-reversed R, spatially reflected M and their composition MR. Reversal changes event order; reflection changes track labels.](assets/research-portal/light/reversal-mirror.svg#gh-light-mode-only)](assets/research-portal/light/reversal-mirror.svg#gh-light-mode-only)
+[![Schematic of A, time-reversed R, spatially reflected M and their composition MR. Reversal changes event order; reflection changes track labels.](assets/research-portal/dark/reversal-mirror.svg#gh-dark-mode-only)](assets/research-portal/dark/reversal-mirror.svg#gh-dark-mode-only)
 
 | Run006, N40 pilot/RES0 | Full U2 range (µm) | Signed bow (µm) |
 |---|---:|---:|
@@ -282,31 +254,23 @@ $$
 
 Reflection preserved the paired terminal bow at this precision under this model. Time reversal changed which tracks had already received heat at each event. Its large bow change coexisted with residual stress and other displacement modes. The paired observations constrain an explanation; they do not isolate temperature, stress and plasticity as independent causal terms. [FEA terminal responses · S5-C09](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run006/independent_final_engineering_metrics.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/reversal-results.svg">
-  <img src="assets/research-portal/light/reversal-results.svg" alt="FEA results for the four actual Run006 permutations. A and M share one bow, R and MR share another. The U2 range is a different observable.">
-</picture>
+[![FEA results for the four actual Run006 permutations. A and M share one bow, R and MR share another. The U2 range is a different observable.](assets/research-portal/light/reversal-results.svg#gh-light-mode-only)](assets/research-portal/light/reversal-results.svg#gh-light-mode-only)
+[![FEA results for the four actual Run006 permutations. A and M share one bow, R and MR share another. The U2 range is a different observable.](assets/research-portal/dark/reversal-results.svg#gh-dark-mode-only)](assets/research-portal/dark/reversal-results.svg#gh-dark-mode-only)
 
 ### Directional plastic strain: where the sign enters
 
 PEEQ accumulates equivalent plastic deformation and carries no axial sign. PE11 retains extension or contraction along specimen axis 1; transverse PE22 and shear PE12 describe other components. Residual S11 measures stress. Through-thickness location matters: the same signed PE11 near opposite faces has opposite lever arms. Similar equivalent strains can therefore accompany distinct signed fields and bows. Run007 found that tracks 20/21 accounted for 98.24% of the **net** A/R C11 contrast but only 28.38% of its weighted absolute contrast. Cancellation elsewhere makes the denominator decisive. On track 20 its own heat-plus-cool update was +37.93/−55.18 µm for A/R. [Trackwise decomposition and counterexamples · S5-C10](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/runs/Run007/RESULTS.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/native-pe11-sign.svg">
-  <img src="assets/research-portal/light/native-pe11-sign.svg" alt="Actual G1_B0 final signed axial plastic strain at 4,032 native integration points on the supported N40 section.">
-</picture>
+[![Actual G1_B0 final signed axial plastic strain at 4,032 native integration points on the supported N40 section.](assets/research-portal/light/native-pe11-sign.svg#gh-light-mode-only)](assets/research-portal/light/native-pe11-sign.svg#gh-light-mode-only)
+[![Actual G1_B0 final signed axial plastic strain at 4,032 native integration points on the supported N40 section.](assets/research-portal/dark/native-pe11-sign.svg#gh-dark-mode-only)](assets/research-portal/dark/native-pe11-sign.svg#gh-dark-mode-only)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/pe11-integral.svg">
-  <img src="assets/research-portal/light/pe11-integral.svg" alt="Schematic of signed axial plastic strain, reference through-thickness arms and their weighted contributions to bow. No measured strain contours are implied.">
-</picture>
+[![Schematic of signed axial plastic strain, reference through-thickness arms and their weighted contributions to bow. No measured strain contours are implied.](assets/research-portal/light/pe11-integral.svg#gh-light-mode-only)](assets/research-portal/light/pe11-integral.svg#gh-light-mode-only)
+[![Schematic of signed axial plastic strain, reference through-thickness arms and their weighted contributions to bow. No measured strain contours are implied.](assets/research-portal/dark/pe11-integral.svg#gh-dark-mode-only)](assets/research-portal/dark/pe11-integral.svg#gh-dark-mode-only)
 
 Run008 altered one event pair at a time after a common prefix. Its three first-changed heat-plus-cooling updates in C11 were −45.901, −51.074 and −61.245 µm. All matched the frozen negative marker even though all three final |bow| and U2 ranges grew. One first-changed heating contribution of +24.946 µm was followed by −70.847 µm in cooling. The choice of observation window changes the interpretation of an event. [First-event observations · S5-C11](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run008/FIRST_EVENT_INDEPENDENT_OBSERVATIONS.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/shared-prefix.svg">
-  <img src="assets/research-portal/light/shared-prefix.svg" alt="Local swaps share a prefix with a known reference; the first changed event provides a matched prehistory for the comparison.">
-</picture>
+[![Local swaps share a prefix with a known reference; the first changed event provides a matched prehistory for the comparison.](assets/research-portal/light/shared-prefix.svg#gh-light-mode-only)](assets/research-portal/light/shared-prefix.svg#gh-light-mode-only)
+[![Local swaps share a prefix with a known reference; the first changed event provides a matched prehistory for the comparison.](assets/research-portal/dark/shared-prefix.svg#gh-dark-mode-only)](assets/research-portal/dark/shared-prefix.svg#gh-dark-mode-only)
 
 <a name="model"></a>
 
@@ -328,15 +292,11 @@ $$
 
 The trapezoidal weights sum to one: each endpoint gets half its adjacent interval divided by span, and each interior node half the sum of its two adjacent intervals divided by span. The chord removes endpoint translation and linear tilt from the vertical displacement signal. Positive $b$ means a projected deflection above the chord in positive U2; negative means below. A small coefficient can coexist with a large non-bending RMS. Full U2 range uses extrema over all 1,183 nodes and loses the sign. [Exact measurement protocol](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/evidence/frozen-protocols/EXACT_BOW_C11_METHOD_ADDENDUM.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/signed-bow.svg">
-  <img src="assets/research-portal/light/signed-bow.svg" alt="FEA G1_B0 bottom-edge displacement and its parabolic bow component, obtained from the published final-field cache; the remaining shape contributes to non-bow RMS.">
-</picture>
+[![FEA G1_B0 bottom-edge displacement and its parabolic bow component, obtained from the published final-field cache; the remaining shape contributes to non-bow RMS.](assets/research-portal/light/signed-bow.svg#gh-light-mode-only)](assets/research-portal/light/signed-bow.svg#gh-light-mode-only)
+[![FEA G1_B0 bottom-edge displacement and its parabolic bow component, obtained from the published final-field cache; the remaining shape contributes to non-bow RMS.](assets/research-portal/dark/signed-bow.svg#gh-dark-mode-only)](assets/research-portal/dark/signed-bow.svg#gh-dark-mode-only)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/bow-definition.svg">
-  <img src="assets/research-portal/light/bow-definition.svg" alt="G1_B0 computed bottom edge, reference, endpoint chord, fitted shape and a pointwise residual. The midspan modal amplitude is +12.039 µm while the non-bow RMS is 26.781 µm.">
-</picture>
+[![G1_B0 computed bottom edge, reference, endpoint chord, fitted shape and a pointwise residual. The midspan modal amplitude is +12.039 µm while the non-bow RMS is 26.781 µm.](assets/research-portal/light/bow-definition.svg#gh-light-mode-only)](assets/research-portal/light/bow-definition.svg#gh-light-mode-only)
+[![G1_B0 computed bottom edge, reference, endpoint chord, fitted shape and a pointwise residual. The midspan modal amplitude is +12.039 µm while the non-bow RMS is 26.781 µm.](assets/research-portal/dark/bow-definition.svg#gh-dark-mode-only)](assets/research-portal/dark/bow-definition.svg#gh-dark-mode-only)
 
 ### Integrate native plastic strain on the reference section
 
@@ -358,10 +318,8 @@ K(\xi)=\frac{5L}{8}(\xi-2\xi^3+\xi^4),\qquad
 \frac{dK}{d\xi}=L\frac{dK}{dx}.
 $$
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/kernel-and-derivative.svg">
-  <img src="assets/research-portal/light/kernel-and-derivative.svg" alt="Analytical K/L and the physical-coordinate derivative dK/dx versus normalised length. K vanishes at the ends; its derivative changes sign at midspan.">
-</picture>
+[![Analytical K/L and the physical-coordinate derivative dK/dx versus normalised length. K vanishes at the ends; its derivative changes sign at midspan.](assets/research-portal/light/kernel-and-derivative.svg#gh-light-mode-only)](assets/research-portal/light/kernel-and-derivative.svg#gh-light-mode-only)
+[![Analytical K/L and the physical-coordinate derivative dK/dx versus normalised length. K vanishes at the ends; its derivative changes sign at midspan.](assets/research-portal/dark/kernel-and-derivative.svg#gh-dark-mode-only)](assets/research-portal/dark/kernel-and-derivative.svg#gh-dark-mode-only)
 
 Use the plastic part of the strain moment as an empirical approximation. $PE_{11,i}$ is dimensionless; $K,z$ have units of length, $w_0$ area, and $I$ length cubed. Thus $C_{11}$ is a signed length. Summing all signed point contributions includes cancellation through thickness and along the plate. For localisation, partition the same sum into 40 track columns plus the two outer margins. Substituting element-average plastic strain would discard the quadrature-level variation. Elastic and thermal strains, constraint, shear, finite rotations and non-beam modes can contribute to the residual.
 
@@ -388,17 +346,13 @@ G1 is the time-reversed reference, G2 raster, G3 maximin and G4 quarter-interlea
 | RMSE | 4.2767 µm |
 | Maximum absolute error | 9.2474 µm |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/delta-scatter.svg">
-  <img src="assets/research-portal/light/delta-scatter.svg" alt="Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.">
-</picture>
+[![Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)
+[![Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)
 
 A correct sign need not give a small relative error. **G3_S1** had Δbow −8.932 µm and ΔC11 −2.296 µm (error +6.637 µm). **G3_C12**, the largest absolute error, had −60.916 and −51.669 µm respectively (error +9.247 µm). Errors quoted here were calculated before rounding each component. 28/28 counts directions of signed change, including changes that increase deformation. [All residuals · S5-C12](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/residuals.svg">
-  <img src="assets/research-portal/light/residuals.svg" alt="Signed case residuals in four backgrounds; G3_C12 is the maximum absolute error and G3_S1 illustrates a weak bow change.">
-</picture>
+[![Signed case residuals in four backgrounds; G3_C12 is the maximum absolute error and G3_S1 illustrates a weak bow change.](assets/research-portal/light/residuals.svg#gh-light-mode-only)](assets/research-portal/light/residuals.svg#gh-light-mode-only)
+[![Signed case residuals in four backgrounds; G3_C12 is the maximum absolute error and G3_S1 illustrates a weak bow change.](assets/research-portal/dark/residuals.svg#gh-dark-mode-only)](assets/research-portal/dark/residuals.svg#gh-dark-mode-only)
 
 | State-to-shape comparison | MAE over the 28 variants (µm) |
 |---|---:|
@@ -410,10 +364,8 @@ A correct sign need not give a small relative error. **G3_S1** had Δbow −8.93
 
 For the auxiliary model, a zero-intercept fit of Δbow on ΔC11 used **eight G1/G2 single swaps** and gave $\gamma=1.0088903943$. The all-variant 3.003 µm includes those training cases. The MAEs on the fit eight, held-out G3/G4 singles eight, and the twelve doubles/block variants were 3.294, 3.244 and 2.647 µm respectively. In the staged reveal after the 20 baselines/singles, numerical superposition forecasts were frozen for eight double swaps before the twelve withheld outcomes were revealed. The remaining four block perturbations had no such sequence-based forecast. The forecast from single-swap responses and the retrospective state-to-shape check have different inputs. [Fit and holdout ledger · S5-C13–14](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/M3_declared_fit_and_evaluation.csv) · [Model comparisons](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_model_comparison.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/calibration-errors.svg">
-  <img src="assets/research-portal/light/calibration-errors.svg" alt="Five calibration choices evaluated with the published fields; the fitted-slope all-case MAE includes eight training variants.">
-</picture>
+[![Five calibration choices evaluated with the published fields; the fitted-slope all-case MAE includes eight training variants.](assets/research-portal/light/calibration-errors.svg#gh-light-mode-only)](assets/research-portal/light/calibration-errors.svg#gh-light-mode-only)
+[![Five calibration choices evaluated with the published fields; the fitted-slope all-case MAE includes eight training variants.](assets/research-portal/dark/calibration-errors.svg#gh-dark-mode-only)](assets/research-portal/dark/calibration-errors.svg#gh-dark-mode-only)
 
 
 <a name="history"></a>
@@ -437,10 +389,8 @@ $$
 | G4_C12 | +4.321 | +4.576 | 17.329 |
 | G4_C34 | −55.449 | −54.562 | 103.903 |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/non-additivity.svg">
-  <img src="assets/research-portal/light/non-additivity.svg" alt="Eight signed double-swap bow interactions computed from matching baselines and singles. G1_C34 and G2_C34 have substantial interactions of opposite signs.">
-</picture>
+[![Eight signed double-swap bow interactions computed from matching baselines and singles. G1_C34 and G2_C34 have substantial interactions of opposite signs.](assets/research-portal/light/non-additivity.svg#gh-light-mode-only)](assets/research-portal/light/non-additivity.svg#gh-light-mode-only)
+[![Eight signed double-swap bow interactions computed from matching baselines and singles. G1_C34 and G2_C34 have substantial interactions of opposite signs.](assets/research-portal/dark/non-additivity.svg#gh-dark-mode-only)](assets/research-portal/dark/non-additivity.svg#gh-dark-mode-only)
 
 Resolve $J_C$ by region $j$ at each common heat/cool endpoint. The sum of absolute terminal contributions $A_C$ gives their magnitude before cancellation. Compare that with net interaction for the spatial index. The temporal index compares the signed change across observed endpoints with the accumulated absolute changes between neighbours.
 
@@ -455,15 +405,11 @@ $$
 
 Each ratio requires a resolved positive denominator; near-zero denominators receive the protocol’s numerical guard and an undefined ratio. The first **saved** endpoint follows the first heating event. Endpoint 0 is an algebraic common-initial difference, with no absolute initial field sample. The temporal formula above uses only endpoints 1–81. Eight quartets × 81 observed endpoints × 42 regions yield **27,216 endpoint–region records**. These share loading histories and cases. [Run010 definitions and all quartets · S5-C15–16](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/HISTORY_DEPENDENCE_AND_NON_ADDITIVITY.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/g3-c34-cancellation.svg">
-  <img src="assets/research-portal/light/g3-c34-cancellation.svg" alt="G3_C34 common-endpoint trajectory. Absolute bow interaction reached 73.241 µm at a sampled endpoint and finished at 5.591 µm in magnitude.">
-</picture>
+[![G3_C34 common-endpoint trajectory. Absolute bow interaction reached 73.241 µm at a sampled endpoint and finished at 5.591 µm in magnitude.](assets/research-portal/light/g3-c34-cancellation.svg#gh-light-mode-only)](assets/research-portal/light/g3-c34-cancellation.svg#gh-light-mode-only)
+[![G3_C34 common-endpoint trajectory. Absolute bow interaction reached 73.241 µm at a sampled endpoint and finished at 5.591 µm in magnitude.](assets/research-portal/dark/g3-c34-cancellation.svg#gh-dark-mode-only)](assets/research-portal/dark/g3-c34-cancellation.svg#gh-dark-mode-only)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/regional-interaction.svg">
-  <img src="assets/research-portal/light/regional-interaction.svg" alt="Signed contributions of all 42 regions in G3_C34 at final cooling; their absolute sum is 161.233 µm while their signed sum is −5.540 µm in C11.">
-</picture>
+[![Signed contributions of all 42 regions in G3_C34 at final cooling; their absolute sum is 161.233 µm while their signed sum is −5.540 µm in C11.](assets/research-portal/light/regional-interaction.svg#gh-light-mode-only)](assets/research-portal/light/regional-interaction.svg#gh-light-mode-only)
+[![Signed contributions of all 42 regions in G3_C34 at final cooling; their absolute sum is 161.233 µm while their signed sum is −5.540 µm in C11.](assets/research-portal/dark/regional-interaction.svg#gh-dark-mode-only)](assets/research-portal/dark/regional-interaction.svg#gh-dark-mode-only)
 
 **G3_C34 had a nearly additive final bow despite substantial process interaction.** Final $J_b=-5.591$ µm, yet the largest sampled $|J_b|$ was 73.241 µm. Final $A_C=161.233$ µm, $\eta_x=0.96564$ and $\eta_t=0.97406$. No continuous-time peak is resolved between stored endpoints. In G1_C12, final $J_b$ was even smaller but $A_C$ was only 0.603 µm: a high cancellation fraction needs an absolute scale. In G2_C34, at event 20 on the same current track 19, regional heating updates were −60.109 and +24.436 µm under different preceding histories. Layer temperature, stress and existing plastic strain covaried. The contrast supports history dependence while leaving their separate causal shares unresolved. [Endpoint series](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_endpoint_trajectories.csv) · [Regional series](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_all42_region_trajectories.csv) · [Same-track contrasts](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/same_current_heating_comparisons.csv)
 
@@ -489,17 +435,13 @@ P1 reduced U2 range and the bottom tensile integral, flipped bow sign, increased
 
 The historical AgentHub maintained a SQLite ledger, parent/child tasks, files, frozen evaluation criteria and handoffs. **Mechanism** coordinated the scientific question and interpretation. **CAE** prepared or audited models and execution; **ODB** independently extracted and checked evidence. AbqJobPilot supported execution and Abaqus supplied the actual numerical solver. Humans set scope, budgets, authorisation and stopping conditions and manually started some solves, including Run008. The production ledger records 66 tasks, 65 completed and one pending. A completed task records delivered work; support for a hypothesis is judged from the controlled comparison and its counterexamples. [Architecture](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/ARCHITECTURE.md) · [Public ledger · S5-C18](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/task-ledger.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/agenthub.svg">
-  <img src="assets/research-portal/light/agenthub.svg" alt="Historical AgentHub roles and execution handoffs: Mechanism coordinates with CAE and ODB; humans authorise the numerical work.">
-</picture>
+[![Historical AgentHub roles and execution handoffs: Mechanism coordinates with CAE and ODB; humans authorise the numerical work.](assets/research-portal/light/agenthub.svg#gh-light-mode-only)](assets/research-portal/light/agenthub.svg#gh-light-mode-only)
+[![Historical AgentHub roles and execution handoffs: Mechanism coordinates with CAE and ODB; humans authorise the numerical work.](assets/research-portal/dark/agenthub.svg#gh-dark-mode-only)](assets/research-portal/dark/agenthub.svg#gh-dark-mode-only)
 
 A question became a hypothesis, a matched comparison and a frozen scoring protocol. CAE prepared the case, ODB checked the extraction, and independent review compared the observation with the prediction. An adverse result could revise the interpretation or end that route. Run007’s central-track net share, Run008’s unfavourable final deformation and Run009’s weak-change residual illustrate why the protocol preserved both signs and amplitudes. [Hypothesis revisions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md) · [Human decisions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HUMAN_INVOLVEMENT.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/hypothesis-revision.svg">
-  <img src="assets/research-portal/light/hypothesis-revision.svg" alt="Schematic of a frozen hypothesis, controlled numerical comparison, independent field extraction and revision after a counterexample.">
-</picture>
+[![Schematic of a frozen hypothesis, controlled numerical comparison, independent field extraction and revision after a counterexample.](assets/research-portal/light/hypothesis-revision.svg#gh-light-mode-only)](assets/research-portal/light/hypothesis-revision.svg#gh-light-mode-only)
+[![Schematic of a frozen hypothesis, controlled numerical comparison, independent field extraction and revision after a counterexample.](assets/research-portal/dark/hypothesis-revision.svg#gh-dark-mode-only)](assets/research-portal/dark/hypothesis-revision.svg#gh-dark-mode-only)
 
 | Run dossier | Activity and evidential boundary |
 |---|---|
@@ -530,10 +472,8 @@ For the mechanism study, start with one baseline and one perturbed order in the 
 
 The Stage 5 release maps **395 evidence records**, including **193 public projections referencing 178 distinct files**. It indexes **24 claims**, **94 distinct numerical CSV files**, 165,450 historical bottom-node observations, 32 terminal-field datasets and 14 original Light/Dark figure pairs. Counts refer to different units: two themes depict one figure; many node or endpoint rows come from the same calculation. The eight quartet comparisons and 27,216 endpoint–region records reuse the cases already described above. Raw ODB/CAE files and the complete private Stage 2–4 holdings are outside ordinary Git. Some identities and hashes are public; access conditions and availability are recorded separately. [Public manifest](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/PUBLIC_EVIDENCE_MANIFEST.csv) · [Access conditions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/DATA_AVAILABILITY.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/evidence-chain.svg">
-  <img src="assets/research-portal/light/evidence-chain.svg" alt="Scientific claim to run, case and model identity, extracted field, derived data and checkable interpretation. An external digest identifies a file without distributing it.">
-</picture>
+[![Scientific claim to run, case and model identity, extracted field, derived data and checkable interpretation. An external digest identifies a file without distributing it.](assets/research-portal/light/evidence-chain.svg#gh-light-mode-only)](assets/research-portal/light/evidence-chain.svg#gh-light-mode-only)
+[![Scientific claim to run, case and model identity, extracted field, derived data and checkable interpretation. An external digest identifies a file without distributing it.](assets/research-portal/dark/evidence-chain.svg#gh-dark-mode-only)](assets/research-portal/dark/evidence-chain.svg#gh-dark-mode-only)
 
 **Reproduce from the frozen Stage 5 checkout.** Use Python 3.11 and NumPy 2.x for field reduction; Matplotlib 3.10 is used for its figures. The following reads the published caches and tables. It recomputes the 32 projections, the 28 residuals and the eight quartets without a solver or training job. The repository guide also explains figure regeneration and validation. [Reproduction guide](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/REPRODUCIBILITY.md) · [Scripts](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/dd891702fc17ad15ac5579857797bfaa71bb4fc5/scripts/reproduce)
 

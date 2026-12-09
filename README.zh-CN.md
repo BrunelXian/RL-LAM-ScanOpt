@@ -24,10 +24,8 @@ $$
 2. 路径描述符能否保留下一条轨道被加热前的局部温度、约束和既有塑性状态？时间反序和空间镜像提供了区分有向历史与无向统计量的对照。
 3. 在同一数值背景内，有符号场的空间加权能否解释形状变化的方向和幅值？第二次局部交换的作用如何依赖第一次交换留下的状态？哪些效应可以在实物上测量？
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/order-and-teacher.svg">
-  <img src="assets/research-portal/light/order-and-teacher.svg" alt="示意图：同一组轨道以不同顺序受热，FEA 教师标签反馈到代理筛选过程。">
-</picture>
+[![示意图：同一组轨道以不同顺序受热，FEA 教师标签反馈到代理筛选过程。](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)
+[![示意图：同一组轨道以不同顺序受热，FEA 教师标签反馈到代理筛选过程。](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)
 
 *示意图。改变访问顺序会改变局部预热、后续塑性流动条件和应力重分布；温度、应力和应变的历史共同演化。* [有限元假设](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
 
@@ -37,10 +35,8 @@ $$
 
 最初试验固定一个廉价环境，改变策略；随后固定轨道几何，改用物理教师评价；可变 N 研究又改变了几何。每次转向都改变了证据的单位：一个训练回合、一次教师作业、同 N 内的一次对照、一个受控场量扰动，各自能回答不同的问题。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/research-evolution.svg">
-  <img src="assets/research-portal/light/research-evolution.svg" alt="两条研究线：从热代理到基于场的机制研究，从常规搜索到人类授权求解与多角色假说审查。">
-</picture>
+[![两条研究线：从热代理到基于场的机制研究，从常规搜索到人类授权求解与多角色假说审查。](assets/research-portal/light/research-evolution.svg#gh-light-mode-only)](assets/research-portal/light/research-evolution.svg#gh-light-mode-only)
+[![两条研究线：从热代理到基于场的机制研究，从常规搜索到人类授权求解与多角色假说审查。](assets/research-portal/dark/research-evolution.svg#gh-dark-mode-only)](assets/research-portal/dark/research-evolution.svg#gh-dark-mode-only)
 
 | 阶段与入口 | 科学问题与转折 | 研究实施方法 |
 |---|---|---|
@@ -60,10 +56,8 @@ $$
 
 动作掩码只开放合法且尚未访问的条带。完成覆盖或用尽合法条带即结束，累计五次非法选择也结束；默认步数上限是条带数的两倍。训练入口采用卷积图像策略的 MaskablePPO。历史报告记录了 1,792 个训练回合，评估策略均能完成覆盖；热代理峰值在逐行、随机、冷区优先贪心和 PPO 下分别为 0.555、0.292、0.326、0.512。仅凭覆盖率已经无法判断策略是否学到了热规划。 [训练入口](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/train_maskable_ppo.py) · [策略对照与训练快照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/environment.svg">
-  <img src="assets/research-methods/light/environment.svg" alt="示意目标、已访问和热记忆三个通道，旁列条带合法性条件。">
-</picture>
+[![示意目标、已访问和热记忆三个通道，旁列条带合法性条件。](assets/research-methods/light/environment.svg#gh-light-mode-only)](assets/research-methods/light/environment.svg#gh-light-mode-only)
+[![示意目标、已访问和热记忆三个通道，旁列条带合法性条件。](assets/research-methods/dark/environment.svg#gh-dark-mode-only)](assets/research-methods/dark/environment.svg#gh-dark-mode-only)
 
 <a name="reward"></a>
 
@@ -88,10 +82,8 @@ Stage A 的实现把覆盖进度、热代价和移动代价分别记录。下表
 
 继续训练前，研究者先问 selector 能否区分各个下一步。4 月 22 日记录描述三张状态图、四张候选预览和四张评分图，共 11 个通道。预览评分最低的选择与全局最冷选择的一致率为 0.525，评分间距均值 0.0292，第十百分位为零。对候选前缀续推至终点，第一、第二名的间距中位数为 0.214，跨重启成对排序一致率为 0.556。前、中、后段的间距中位数从 0.751 降至 0.215、0.036，研究者暂停了 selector 训练。本次能核对到这些数值的同期报告，逐候选排名导出和完整预览实现仍缺独立复核。 [4 月 22 日诊断记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/TODAY_SUMMARY_2026-04-22.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/reward.svg">
-  <img src="assets/research-methods/light/reward.svg" alt="20 条掩码随机轨迹中绝对奖励的覆盖与完成、热、移动占比分别为 68.7%、25.1%、6.2%，下栏标明后期终端奖励。">
-</picture>
+[![20 条掩码随机轨迹中绝对奖励的覆盖与完成、热、移动占比分别为 68.7%、25.1%、6.2%，下栏标明后期终端奖励。](assets/research-methods/light/reward.svg#gh-light-mode-only)](assets/research-methods/light/reward.svg#gh-light-mode-only)
+[![20 条掩码随机轨迹中绝对奖励的覆盖与完成、热、移动占比分别为 68.7%、25.1%、6.2%，下栏标明后期终端奖励。](assets/research-methods/dark/reward.svg#gh-dark-mode-only)](assets/research-methods/dark/reward.svg#gh-dark-mode-only)
 
 <a name="bilevel"></a>
 
@@ -103,10 +95,8 @@ Stage A 的实现把覆盖进度、热代价和移动代价分别记录。下表
 
 随后的 masked teacher **设计稿**提出回合中按移动和最近访问产生的热代价扣分，结束时与同掩码 baseline 的分数相减。草案列出归一化 U3、PEEQ 超过 0.002 的区域、残余 Mises 和预热方差。复用 baseline 必须对齐活动域与求解配置。U3 是这份设计稿里的分量；后期二维标签采用 U2，Stage 3 真正训练的 PPO 对合法中间步给零奖励。 [掩码奖励设计稿](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/stage2_reward_design_masked_teacher.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/bilevel.svg">
-  <img src="assets/research-methods/light/bilevel.svg" alt="双层架构中内层筛选排列，外层稀疏调用教师，并列出 46 条首批导出的六类抽样。">
-</picture>
+[![双层架构中内层筛选排列，外层稀疏调用教师，并列出 46 条首批导出的六类抽样。](assets/research-methods/light/bilevel.svg#gh-light-mode-only)](assets/research-methods/light/bilevel.svg#gh-light-mode-only)
+[![双层架构中内层筛选排列，外层稀疏调用教师，并列出 46 条首批导出的六类抽样。](assets/research-methods/dark/bilevel.svg#gh-dark-mode-only)](assets/research-methods/dark/bilevel.svg#gh-dark-mode-only)
 
 <a name="teacher"></a>
 
@@ -118,10 +108,8 @@ Stage A 的实现把覆盖进度、热代价和移动代价分别记录。下表
 
 N32 的 multilag 作业说明了为何要逐项验收：32 个扫描步全部完成，却在最终冷却开始时失败。原输入关闭了 restart 写出，既无法从最后扫描步重启，也取不到所需的冷却位移标签。修订输入引入 10 s 冷却过渡，生产记录确认通过 datacheck 并正式启动；要给该修订版本排序，仍需完成的末帧。 [原作业与重启记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/eca63f11c88a533d61e50b40e8da400d90fe5e40/docs/abaqus_teacher_production_run_notes.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/teacher.svg">
-  <img src="assets/research-methods/light/teacher.svg" alt="以示意排列 (2,0,1) 展示轨道到加热事件的映射，以及求解完成、终态帧身份和字段提取的核查顺序。">
-</picture>
+[![以示意排列 (2,0,1) 展示轨道到加热事件的映射，以及求解完成、终态帧身份和字段提取的核查顺序。](assets/research-methods/light/teacher.svg#gh-light-mode-only)](assets/research-methods/light/teacher.svg#gh-light-mode-only)
+[![以示意排列 (2,0,1) 展示轨道到加热事件的映射，以及求解完成、终态帧身份和字段提取的核查顺序。](assets/research-methods/dark/teacher.svg#gh-dark-mode-only)](assets/research-methods/dark/teacher.svg#gh-dark-mode-only)
 
 <a name="search"></a>
 
@@ -152,10 +140,8 @@ Run59a 发现旧位移标签混入了不同量。旧 predicted-U 对 pure U2 的
 
 Method C 用空间间隔和近期邻轨信息选择合法的下一轨，代理筛选较大的候选池，图模型与策略生成更多排列。在六组匹配 mask 中，Method C 五次胜过 raster，超过最强确定性对照的次数为零。完整 32 轨比较中，**9 个工程 baseline 与 234 个 GNN/RL 家族候选**具备可比标签。以 odd–even 为参照，两池观测最小值相差 52.8%；候选数量不等，无法推出等预算算法优势。在 40 个 masked 案例中，沿用完整 32 轨的位移护栏（78.362 µm）通过 0/40；PEEQ 护栏通过 28/40，两个条件联合通过 0/40。 [冻结定量记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [逐排列 N32 历史行](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_combined552_plus_N32_teacher_dataset.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/fixed-n-comparison.svg">
-  <img src="assets/research-portal/light/fixed-n-comparison.svg" alt="N32 修正指标下各策略终态位移极差；odd–even 是强工程对照，各家族评价预算不同。">
-</picture>
+[![N32 修正指标下各策略终态位移极差；odd–even 是强工程对照，各家族评价预算不同。](assets/research-portal/light/fixed-n-comparison.svg#gh-light-mode-only)](assets/research-portal/light/fixed-n-comparison.svg#gh-light-mode-only)
+[![N32 修正指标下各策略终态位移极差；odd–even 是强工程对照，各家族评价预算不同。](assets/research-portal/dark/fixed-n-comparison.svg#gh-dark-mode-only)](assets/research-portal/dark/fixed-n-comparison.svg#gh-dark-mode-only)
 
 <a name="learning"></a>
 
@@ -167,10 +153,8 @@ Run06b 名为“graph pointer”的探针用启发式选择，记录为 training
 
 Run26 的 Pointer 用共享 MLP，根据当前前缀与每个候选的十个特征给下一轨打分，屏蔽已访问节点。行为克隆共 30 个 epoch，由真实排列给出前缀，下一真实动作的交叉熵按 0.25 + 1.75 × 整条排列奖励加权。生成阶段则读取自己的历史选择。Run27 的 64 条教师评价来自更早的 Run23/24 shortlist，单凭一条合法 Run26 采样无法取得这批标签。 [Run26 训练代码](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/run_26_gnn_graph_pointer_policy_candidate_generation.py) · [Run27 教师评价批次](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_27_shortlist64_odb_teacher_validation/RUN_27_SHORTLIST64_ODB_TEACHER_VALIDATION_REPORT.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/algorithms.svg">
-  <img src="assets/research-methods/light/algorithms.svg" alt="对比基于规则的选轨、整条排列回归、条件前缀模仿和终端奖励策略训练。">
-</picture>
+[![对比基于规则的选轨、整条排列回归、条件前缀模仿和终端奖励策略训练。](assets/research-methods/light/algorithms.svg#gh-light-mode-only)](assets/research-methods/light/algorithms.svg#gh-light-mode-only)
+[![对比基于规则的选轨、整条排列回归、条件前缀模仿和终端奖励策略训练。](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)
 
 ### MaskablePPO 训练时实际获得的信号
 
@@ -196,10 +180,8 @@ Run78 冻结原生 **combined552**；后续 PPO 附录增加 320 条经 teacher 
 
 PPO 完成了策略生成至教师评价的证据链，在四个 N 上超过成熟代理辅助搜索 U2 已有纪录的次数均为 **0**。bootstrap 在既有教师库内按 N 分层、等预算抽样，参考分布只刻画该库。N32 推断和 N64 policy lift 属于原生冻结边界之外的探索。 [PPO 附录与排名协议](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3_ppo_final_pool_320_evidence_freeze/PPO_FINAL_POOL_320_EVIDENCE_FREEZE_REPORT.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/variable-n-pools.svg">
-  <img src="assets/research-portal/light/variable-n-pools.svg" alt="按轨数显示两类已评价样本量与各自观测的最小 U2；各 N 的原生搜索纪录均得到保留。">
-</picture>
+[![按轨数显示两类已评价样本量与各自观测的最小 U2；各 N 的原生搜索纪录均得到保留。](assets/research-portal/light/variable-n-pools.svg#gh-light-mode-only)](assets/research-portal/light/variable-n-pools.svg#gh-light-mode-only)
+[![按轨数显示两类已评价样本量与各自观测的最小 U2；各 N 的原生搜索纪录均得到保留。](assets/research-portal/dark/variable-n-pools.svg#gh-dark-mode-only)](assets/research-portal/dark/variable-n-pools.svg#gh-dark-mode-only)
 
 <a name="fea"></a>
 
@@ -220,15 +202,11 @@ ALE 将中止推迟两步，所试稳定化设置反而使失败提前。单滴�
 
 另一项 N24 研究在 BC-A 与 BC-C 之间配对十条相同排列。全域 U2 极差之比 BC-C/BC-A 为 2.430–5.525，排名相关系数 0.96364。底边 U2 的原始极差排名相关为 0.95152，端点弦线对齐后为 1.00000。A10 的底边比值从原始 8.42880 变为对齐后 0.97285。这十对算例在该变换下的形状排序稳定，绝对位移仍明显依赖支承。 [N24 成对数据 · S4-006/007](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/N24-BC/s4_n24_boundary_recomputation.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/boundary-alignment.svg">
-  <img src="assets/research-portal/light/boundary-alignment.svg" alt="十对 N24 底边位移极差在端点弦对齐前后的比值；十个弦法向比值都接近一，适用范围限于该组配对支承。">
-</picture>
+[![十对 N24 底边位移极差在端点弦对齐前后的比值；十个弦法向比值都接近一，适用范围限于该组配对支承。](assets/research-portal/light/boundary-alignment.svg#gh-light-mode-only)](assets/research-portal/light/boundary-alignment.svg#gh-light-mode-only)
+[![十对 N24 底边位移极差在端点弦对齐前后的比值；十个弦法向比值都接近一，适用范围限于该组配对支承。](assets/research-portal/dark/boundary-alignment.svg#gh-dark-mode-only)](assets/research-portal/dark/boundary-alignment.svg#gh-dark-mode-only)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/teacher-section.svg">
-  <img src="assets/research-portal/light/teacher-section.svg" alt="N40 预分区截面示意：84 × 3 mm，体热载逐区访问，两端支承自由度不同。">
-</picture>
+[![N40 预分区截面示意：84 × 3 mm，体热载逐区访问，两端支承自由度不同。](assets/research-portal/light/teacher-section.svg#gh-light-mode-only)](assets/research-portal/light/teacher-section.svg#gh-light-mode-only)
+[![N40 预分区截面示意：84 × 3 mm，体热载逐区访问，两端支承自由度不同。](assets/research-portal/dark/teacher-section.svg#gh-dark-mode-only)](assets/research-portal/dark/teacher-section.svg#gh-dark-mode-only)
 
 **Run009 使用的 N40 pilot/RES0 模型。** Abaqus 2024，二维平面应变，SS316L，1,183 个节点，1,008 个耦合温度–位移 CPE4T 单元；每单元四个原生积分点，共 4,032 个场采样点。169 个底边节点定义形状读数。G1_B0 左端节点 127 固定 U1、U2，右端节点 3 固定 U2 并允许纵向移动。热载施加前材料已存在。输入卡的体热载 BF 为 $8\times10^{10}$ （输入单位），每轨加热 0.2 s、冷却 3.4 s；40 对热冷步结束后再终冷 1,200 s，总时长 1,344 s。仅凭 BF 无法还原机器激光功率。 [有限元方法与输入身份](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
 
@@ -236,10 +214,8 @@ ALE 将中止推迟两步，所试稳定化设置反而使失败提前。单滴�
 
 **幅值有多稳定？** v03 中同一排列仅改变建议的首个冷却增量，signed bow 从 +42.5866 变为 −50.0843 µm。同一网格上由 RES1 加密至 RES2，A、B 的 U2 极差分别增加 26.38% 和 23.11%，B 的 signed bow 增加 125.20%。Run004 在相同步时长和 DELTMX 下分别将最大增量减半（M）或初始增量乘四（I），所选 A−B 符号保留，幅值仍有变化。Run009 的 A20/B12 分别记录 33,034/19,188 次警告标题，含应变增量过大、跳过塑性计算和单元畸变。求解完成使终态可供检查，绝对幅值仍需收敛验证。 [警告、符号反转及分辨率核查 · S5-C04–06](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/NUMERICAL_RELIABILITY.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/time-resolution.svg">
-  <img src="assets/research-portal/light/time-resolution.svg" alt="同网格两种排列在 RES0、RES1、RES2 下的 FEA 数据；时间分辨率影响形貌幅值。">
-</picture>
+[![同网格两种排列在 RES0、RES1、RES2 下的 FEA 数据；时间分辨率影响形貌幅值。](assets/research-portal/light/time-resolution.svg#gh-light-mode-only)](assets/research-portal/light/time-resolution.svg#gh-light-mode-only)
+[![同网格两种排列在 RES0、RES1、RES2 下的 FEA 数据；时间分辨率影响形貌幅值。](assets/research-portal/dark/time-resolution.svg#gh-dark-mode-only)](assets/research-portal/dark/time-resolution.svg#gh-dark-mode-only)
 
 
 <a name="discoveries"></a>
@@ -252,10 +228,8 @@ ALE 将中止推迟两步，所试稳定化设置反而使失败提前。单滴�
 
 上面的 N32 数据给出同一教师模型中排列与变形响应的对照。Raster 依次访问邻轨，odd–even 将接续热载隔开，center-out 与 edge-in 改变中心和边缘的访问时机，maximin 反复选取远轨；优化序列可以混用这些模式。跳距刻画路径几何，而每次到达时的受热、屈服状态还取决于此前访问。后续成对研究检验这些差异中哪些保留到终冷。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/timeline.svg">
-  <img src="assets/research-portal/light/timeline.svg" alt="Stage 5 机制演变：历史底边库、描述符失效、受控场对照与双交换研究。">
-</picture>
+[![Stage 5 机制演变：历史底边库、描述符失效、受控场对照与双交换研究。](assets/research-portal/light/timeline.svg#gh-light-mode-only)](assets/research-portal/light/timeline.svg#gh-light-mode-only)
+[![Stage 5 机制演变：历史底边库、描述符失效、受控场对照与双交换研究。](assets/research-portal/dark/timeline.svg#gh-dark-mode-only)](assets/research-portal/dark/timeline.svg#gh-dark-mode-only)
 
 五个 Pre-Hub 单元逐步收窄了问题。底边库登记 **1,368 条 ODB 库存**、165,450 条节点观测；空间准入后有 1,311 条轮廓，完整排列准入后为 **1,228 例**（872 条 native，351 条辅助 N32，5 条背景 N64）。v01 研究宏观离散与局部成组；v02 筛查七类候选规律，考察平均跳距、邻轨重访间隔、排名振荡和规定的热记忆描述符，各有失效域。去除五个 N64 背景得到 v02 的 1,223 例。v03 将设计规则与简单对照竞争：N40 回顾留出中 LAW-04 的 $R^2=0.81794$ ，平均跳距为 0.82110。随后同一排列在不同时间增量下出现弯曲符号反转。v04 转而补查原生积分点方向 PE 和时间分辨率；早期 native pilot 输出缺少这项检验所需的分量。 [五个具名研究单元](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/pre-hub) · [七类候选规律与失效域 · S5-C01–05](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_discovery_v02/candidate_law_registry.csv)
 
@@ -268,10 +242,8 @@ A=(a_1,\ldots,a_N),\quad R=(a_N,\ldots,a_1),\quad
 M=(N-1-a_1,\ldots,N-1-a_N),\quad MR=(N-1-a_N,\ldots,N-1-a_1).
 $$
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/reversal-mirror.svg">
-  <img src="assets/research-portal/light/reversal-mirror.svg" alt="A、时间反序 R、空间镜像 M 及组合 MR 示意。反序改变事件先后，镜像改变轨道编号。">
-</picture>
+[![A、时间反序 R、空间镜像 M 及组合 MR 示意。反序改变事件先后，镜像改变轨道编号。](assets/research-portal/light/reversal-mirror.svg#gh-light-mode-only)](assets/research-portal/light/reversal-mirror.svg#gh-light-mode-only)
+[![A、时间反序 R、空间镜像 M 及组合 MR 示意。反序改变事件先后，镜像改变轨道编号。](assets/research-portal/dark/reversal-mirror.svg#gh-dark-mode-only)](assets/research-portal/dark/reversal-mirror.svg#gh-dark-mode-only)
 
 | Run006，N40 pilot/RES0 | 全域 U2 极差（µm） | 有符号弯曲振幅（µm） |
 |---|---:|---:|
@@ -282,31 +254,23 @@ $$
 
 在指定模型和报告精度内，空间镜像保留了对应的终态弯曲。时间反序改变每个事件之前哪些轨道已经受热。即使弯曲大幅下降，模型仍有残余应力和其他位移模式。这些对照约束了物理解释，温度、应力和塑性的独立因果贡献仍未分离。 [FEA 终态响应 · S5-C09](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run006/independent_final_engineering_metrics.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/reversal-results.svg">
-  <img src="assets/research-portal/light/reversal-results.svg" alt="Run006 四种实际排列的 FEA 对照；A/M 和 R/MR 分别有相同弯曲振幅，U2 极差度量另一项响应。">
-</picture>
+[![Run006 四种实际排列的 FEA 对照；A/M 和 R/MR 分别有相同弯曲振幅，U2 极差度量另一项响应。](assets/research-portal/light/reversal-results.svg#gh-light-mode-only)](assets/research-portal/light/reversal-results.svg#gh-light-mode-only)
+[![Run006 四种实际排列的 FEA 对照；A/M 和 R/MR 分别有相同弯曲振幅，U2 极差度量另一项响应。](assets/research-portal/dark/reversal-results.svg#gh-dark-mode-only)](assets/research-portal/dark/reversal-results.svg#gh-dark-mode-only)
 
 ### 方向塑性应变：弯曲符号从何而来
 
 PEEQ 累积等效塑性变形，无法保留轴向拉压符号；PE11 保留试件 1 轴的伸长或收缩，横向 PE22 和剪切 PE12 描述其他分量。残余 S11 测量的是应力。同样的有符号 PE11 出现在截面两侧时力臂相反，因此相近的等效应变仍可能伴随不同的方向场和弯曲。Run007 中轨道 20/21 解释了 A/R 的 C11 **净差**的 98.24%，但只占加权绝对差的 28.38%；其他位置的抵消使分母选择成为关键。轨道 20 自身热加冷的更新在 A/R 中分别为 +37.93/−55.18 µm。 [分轨积分与反例 · S5-C10](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/runs/Run007/RESULTS.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/native-pe11-sign.svg">
-  <img src="assets/research-portal/light/native-pe11-sign.svg" alt="G1_B0 的实际终态方向场：N40 支承截面全部 4,032 个原生积分点的有符号轴向塑性应变。">
-</picture>
+[![G1_B0 的实际终态方向场：N40 支承截面全部 4,032 个原生积分点的有符号轴向塑性应变。](assets/research-portal/light/native-pe11-sign.svg#gh-light-mode-only)](assets/research-portal/light/native-pe11-sign.svg#gh-light-mode-only)
+[![G1_B0 的实际终态方向场：N40 支承截面全部 4,032 个原生积分点的有符号轴向塑性应变。](assets/research-portal/dark/native-pe11-sign.svg#gh-dark-mode-only)](assets/research-portal/dark/native-pe11-sign.svg#gh-dark-mode-only)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/pe11-integral.svg">
-  <img src="assets/research-portal/light/pe11-integral.svg" alt="有符号轴向塑性应变、参考厚度力臂及其对弯曲加权贡献的示意；色块表示符号，并非应变云图。">
-</picture>
+[![有符号轴向塑性应变、参考厚度力臂及其对弯曲加权贡献的示意；色块表示符号，并非应变云图。](assets/research-portal/light/pe11-integral.svg#gh-light-mode-only)](assets/research-portal/light/pe11-integral.svg#gh-light-mode-only)
+[![有符号轴向塑性应变、参考厚度力臂及其对弯曲加权贡献的示意；色块表示符号，并非应变云图。](assets/research-portal/dark/pe11-integral.svg#gh-dark-mode-only)](assets/research-portal/dark/pe11-integral.svg#gh-dark-mode-only)
 
 Run008 在共同前缀之后每次只交换一对事件。三组首个改变事件的热加冷 C11 增量分别为 −45.901、−51.074、−61.245 µm，均符合冻结的负号标记；三例最终 |bow| 与 U2 极差却都增大。其中一个首变事件加热贡献 +24.946 µm，随后冷却贡献 −70.847 µm。事件解释取决于选取的观测窗口。 [首变事件观测 · S5-C11](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run008/FIRST_EVENT_INDEPENDENT_OBSERVATIONS.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/shared-prefix.svg">
-  <img src="assets/research-portal/light/shared-prefix.svg" alt="局部交换与参照共享前缀，从首个改变的事件起比较，保证此前的加载历史相同。">
-</picture>
+[![局部交换与参照共享前缀，从首个改变的事件起比较，保证此前的加载历史相同。](assets/research-portal/light/shared-prefix.svg#gh-light-mode-only)](assets/research-portal/light/shared-prefix.svg#gh-light-mode-only)
+[![局部交换与参照共享前缀，从首个改变的事件起比较，保证此前的加载历史相同。](assets/research-portal/dark/shared-prefix.svg#gh-dark-mode-only)](assets/research-portal/dark/shared-prefix.svg#gh-dark-mode-only)
 
 <a name="model"></a>
 
@@ -328,15 +292,11 @@ $$
 
 梯形权重之和为一：端点取相邻间距的一半除以跨度，内部节点取左右间距和的一半除以跨度。减去弦线可从竖向位移中去除端点平移及线性倾斜。 $b$ 为正表示沿正 U2 向弦线上方投影，为负表示向下。系数接近零时，非弯曲 RMS 仍可能较大。全域 U2 极差取 1,183 个节点的极值之差，丢失了符号。 [测量协议原文](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/evidence/frozen-protocols/EXACT_BOW_C11_METHOD_ADDENDUM.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/signed-bow.svg">
-  <img src="assets/research-portal/light/signed-bow.svg" alt="取自公开 G1_B0 终态场的底边位移与抛物线弯曲分量；余下形状进入非弯曲 RMS。">
-</picture>
+[![取自公开 G1_B0 终态场的底边位移与抛物线弯曲分量；余下形状进入非弯曲 RMS。](assets/research-portal/light/signed-bow.svg#gh-light-mode-only)](assets/research-portal/light/signed-bow.svg#gh-light-mode-only)
+[![取自公开 G1_B0 终态场的底边位移与抛物线弯曲分量；余下形状进入非弯曲 RMS。](assets/research-portal/dark/signed-bow.svg#gh-dark-mode-only)](assets/research-portal/dark/signed-bow.svg#gh-dark-mode-only)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/bow-definition.svg">
-  <img src="assets/research-portal/light/bow-definition.svg" alt="G1_B0 计算底边、参考线、端点弦、拟合形状及单点残差。跨中模态振幅为 +12.039 µm，非弯曲 RMS 为 26.781 µm。">
-</picture>
+[![G1_B0 计算底边、参考线、端点弦、拟合形状及单点残差。跨中模态振幅为 +12.039 µm，非弯曲 RMS 为 26.781 µm。](assets/research-portal/light/bow-definition.svg#gh-light-mode-only)](assets/research-portal/light/bow-definition.svg#gh-light-mode-only)
+[![G1_B0 计算底边、参考线、端点弦、拟合形状及单点残差。跨中模态振幅为 +12.039 µm，非弯曲 RMS 为 26.781 µm。](assets/research-portal/dark/bow-definition.svg#gh-dark-mode-only)](assets/research-portal/dark/bow-definition.svg#gh-dark-mode-only)
 
 ### 在参考截面积分原生塑性应变
 
@@ -358,10 +318,8 @@ K(\xi)=\frac{5L}{8}(\xi-2\xi^3+\xi^4),\qquad
 \frac{dK}{d\xi}=L\frac{dK}{dx}.
 $$
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/kernel-and-derivative.svg">
-  <img src="assets/research-portal/light/kernel-and-derivative.svg" alt="解析曲线 K/L 与对物理坐标的导数 dK/dx 随归一化板长变化；核在端点为零，导数在跨中换号。">
-</picture>
+[![解析曲线 K/L 与对物理坐标的导数 dK/dx 随归一化板长变化；核在端点为零，导数在跨中换号。](assets/research-portal/light/kernel-and-derivative.svg#gh-light-mode-only)](assets/research-portal/light/kernel-and-derivative.svg#gh-light-mode-only)
+[![解析曲线 K/L 与对物理坐标的导数 dK/dx 随归一化板长变化；核在端点为零，导数在跨中换号。](assets/research-portal/dark/kernel-and-derivative.svg#gh-dark-mode-only)](assets/research-portal/dark/kernel-and-derivative.svg#gh-dark-mode-only)
 
 用塑性应变矩近似总应变矩是经验降阶步骤。 $PE_{11,i}$ 无量纲， $K,z$ 为长度， $w_0$ 为面积， $I$ 为长度三次方，因此 $C_{11}$ 为有符号长度。逐点带符号求和保留了厚度内和板长方向的抵消。空间定位时，将同一个和分为 40 个轨列和两侧未加热边缘。改用单元平均塑性应变会丢失积分点差异。弹性和热应变、约束、剪切、大转动及非梁模式都可能进入剩余误差。
 
@@ -388,17 +346,13 @@ G1 是时间反序参照，G2 为 raster，G3 为 maximin，G4 为四分区交�
 | RMSE | 4.2767 µm |
 | 最大绝对误差 | 9.2474 µm |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/delta-scatter.svg">
-  <img src="assets/research-portal/light/delta-scatter.svg" alt="四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。">
-</picture>
+[![四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)
+[![四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)
 
 方向正确仍可能有较大相对误差。**G3_S1** 的 Δbow 为 −8.932 µm、ΔC11 为 −2.296 µm，误差 +6.637 µm。最大绝对误差 **G3_C12** 对应 −60.916 和 −51.669 µm，误差 +9.247 µm；误差由未舍入值计算。28/28 统计有符号变化的方向，其中也包括变形增大的情形。 [全部残差 · S5-C12](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/residuals.svg">
-  <img src="assets/research-portal/light/residuals.svg" alt="四个背景的逐例有符号残差；G3_C12 绝对误差最大，G3_S1 为弯曲变化较弱的案例。">
-</picture>
+[![四个背景的逐例有符号残差；G3_C12 绝对误差最大，G3_S1 为弯曲变化较弱的案例。](assets/research-portal/light/residuals.svg#gh-light-mode-only)](assets/research-portal/light/residuals.svg#gh-light-mode-only)
+[![四个背景的逐例有符号残差；G3_C12 绝对误差最大，G3_S1 为弯曲变化较弱的案例。](assets/research-portal/dark/residuals.svg#gh-dark-mode-only)](assets/research-portal/dark/residuals.svg#gh-dark-mode-only)
 
 | 状态到形貌模型比较 | 28 个变体上的 MAE（µm） |
 |---|---:|
@@ -410,10 +364,8 @@ G1 是时间反序参照，G2 为 raster，G3 为 maximin，G4 为四分区交�
 
 辅助模型以 **G1/G2 的八个单交换**拟合过原点的 Δbow–ΔC11 公共斜率，得到 $\gamma=1.0088903943$ 。全部变体的 3.003 µm 包含这八个拟合样本；拟合八例、留出的 G3/G4 单交换八例、留出的双交换及块扰动十二例的 MAE 分别为 3.294、3.244、2.647 µm。分阶段揭示中，在 20 个基线及单交换的结果出现后，先冻结八个双交换的数值叠加预报，再揭示十二个留出结果；其余四个块扰动没有这项基于序列的预报。由单交换响应形成的预报与求解后状态到形貌的检验采用不同输入。 [拟合与留出表 · S5-C13–14](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/M3_declared_fit_and_evaluation.csv) · [模型比较](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_model_comparison.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/calibration-errors.svg">
-  <img src="assets/research-portal/light/calibration-errors.svg" alt="在公开场上评价五种校准方式；公共斜率的全例 MAE 包括八个拟合变体。">
-</picture>
+[![在公开场上评价五种校准方式；公共斜率的全例 MAE 包括八个拟合变体。](assets/research-portal/light/calibration-errors.svg#gh-light-mode-only)](assets/research-portal/light/calibration-errors.svg#gh-light-mode-only)
+[![在公开场上评价五种校准方式；公共斜率的全例 MAE 包括八个拟合变体。](assets/research-portal/dark/calibration-errors.svg#gh-dark-mode-only)](assets/research-portal/dark/calibration-errors.svg#gh-dark-mode-only)
 
 
 <a name="history"></a>
@@ -437,10 +389,8 @@ $$
 | G4_C12 | +4.321 | +4.576 | 17.329 |
 | G4_C34 | −55.449 | −54.562 | 103.903 |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/non-additivity.svg">
-  <img src="assets/research-portal/light/non-additivity.svg" alt="由匹配的基线和单交换得到八个有符号双交换弯曲交互；G1_C34 与 G2_C34 的较大交互方向相反。">
-</picture>
+[![由匹配的基线和单交换得到八个有符号双交换弯曲交互；G1_C34 与 G2_C34 的较大交互方向相反。](assets/research-portal/light/non-additivity.svg#gh-light-mode-only)](assets/research-portal/light/non-additivity.svg#gh-light-mode-only)
+[![由匹配的基线和单交换得到八个有符号双交换弯曲交互；G1_C34 与 G2_C34 的较大交互方向相反。](assets/research-portal/dark/non-additivity.svg#gh-dark-mode-only)](assets/research-portal/dark/non-additivity.svg#gh-dark-mode-only)
 
 在每个共同热/冷端点，将 $J_C$ 分解到区域 $j$ 。终态各区绝对贡献之和 $A_C$ 度量抵消之前的幅度，与净交互比较得到空间抵消指标。时间指标则比较观测窗口起止的净变化与逐相邻端点累积的绝对变化。
 
@@ -455,15 +405,11 @@ $$
 
 两个比值都需要可分辨的正分母；接近零时按协议的数值护栏记为未定义。第一个**实际保存**的端点在第一次加热后；编号 0 是共同初态的代数差，缺少绝对初态场采样。上式只用端点 1–81。八组对照 × 81 个观测端点 × 42 个区域给出 **27,216 条端点–区域记录**，多行共享同一批案例和加载历史。 [Run010 定义及全部对照 · S5-C15–16](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/HISTORY_DEPENDENCE_AND_NON_ADDITIVITY.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/g3-c34-cancellation.svg">
-  <img src="assets/research-portal/light/g3-c34-cancellation.svg" alt="G3_C34 共同端点时序：弯曲交互绝对值在某个采样端点达到 73.241 µm，终态绝对值为 5.591 µm。">
-</picture>
+[![G3_C34 共同端点时序：弯曲交互绝对值在某个采样端点达到 73.241 µm，终态绝对值为 5.591 µm。](assets/research-portal/light/g3-c34-cancellation.svg#gh-light-mode-only)](assets/research-portal/light/g3-c34-cancellation.svg#gh-light-mode-only)
+[![G3_C34 共同端点时序：弯曲交互绝对值在某个采样端点达到 73.241 µm，终态绝对值为 5.591 µm。](assets/research-portal/dark/g3-c34-cancellation.svg#gh-dark-mode-only)](assets/research-portal/dark/g3-c34-cancellation.svg#gh-dark-mode-only)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/regional-interaction.svg">
-  <img src="assets/research-portal/light/regional-interaction.svg" alt="G3_C34 终冷时 42 区带符号贡献；绝对和为 161.233 µm，C11 净和为 −5.540 µm。">
-</picture>
+[![G3_C34 终冷时 42 区带符号贡献；绝对和为 161.233 µm，C11 净和为 −5.540 µm。](assets/research-portal/light/regional-interaction.svg#gh-light-mode-only)](assets/research-portal/light/regional-interaction.svg#gh-light-mode-only)
+[![G3_C34 终冷时 42 区带符号贡献；绝对和为 161.233 µm，C11 净和为 −5.540 µm。](assets/research-portal/dark/regional-interaction.svg#gh-dark-mode-only)](assets/research-portal/dark/regional-interaction.svg#gh-dark-mode-only)
 
 **G3_C34 终态弯曲近似可加，过程中却有显著交互。** 终态 $J_b=-5.591$ µm，观测端点上的最大 $|J_b|$ 为 73.241 µm；终态 $A_C=161.233$ µm， $\eta_x=0.96564$ 、 $\eta_t=0.97406$ 。端点之间的连续时间峰值未知。G1_C12 的终态 $J_b$ 更小，但 $A_C$ 仅 0.603 µm，解释抵消率时必须同时看绝对量级。G2_C34 在事件 20 加热同一条轨道 19 时，不同前史下该区域的更新分别为 −60.109、+24.436 µm。层温度、应力与已有塑性共同变化，对照支持历史依赖，各因素的独立因果份额尚未分离。 [端点时序](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_endpoint_trajectories.csv) · [区域时序](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_all42_region_trajectories.csv) · [同轨加热对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/same_current_heating_comparisons.csv)
 
@@ -489,17 +435,13 @@ P1 降低了 U2 极差和底边拉伸积分，却翻转弯曲符号，使弯曲�
 
 历史 AgentHub 用 SQLite 保存父子任务、文件交接与冻结评价约定。**Mechanism** 兼任科学分析和协调；**CAE** 准备或审查模型及执行过程；**ODB** 独立提取和复核证据。AbqJobPilot 支持作业执行，Abaqus 承担数值求解。人类设定研究范围、预算、求解授权和停止条件，部分算例由人手动启动，包括 Run008。正式台账记录 66 项任务，65 项完成、1 项待办。任务完成说明工作已经交付；假说是否得到支持要看受控比较及反例。 [架构](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/ARCHITECTURE.md) · [公开台账 · S5-C18](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/task-ledger.csv)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/agenthub.svg">
-  <img src="assets/research-portal/light/agenthub.svg" alt="历史 AgentHub 的角色与执行交接：Mechanism 与 CAE、ODB 协作，人类决定数值工作授权。">
-</picture>
+[![历史 AgentHub 的角色与执行交接：Mechanism 与 CAE、ODB 协作，人类决定数值工作授权。](assets/research-portal/light/agenthub.svg#gh-light-mode-only)](assets/research-portal/light/agenthub.svg#gh-light-mode-only)
+[![历史 AgentHub 的角色与执行交接：Mechanism 与 CAE、ODB 协作，人类决定数值工作授权。](assets/research-portal/dark/agenthub.svg#gh-dark-mode-only)](assets/research-portal/dark/agenthub.svg#gh-dark-mode-only)
 
 研究问题转化为假说、匹配对照及冻结评分协议；CAE 准备算例，ODB 核查提取，独立复核比较预测与观测。反例可以推动修订解释或终止路线。Run007 的中央轨净占比、Run008 不利的终态变形以及 Run009 弱变化例的残差，共同说明为何协议要同时保存符号和幅值。 [假说修订](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md) · [人类决策](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HUMAN_INVOLVEMENT.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/hypothesis-revision.svg">
-  <img src="assets/research-portal/light/hypothesis-revision.svg" alt="冻结假说、受控数值对照、独立场提取和反例驱动解释修订的示意图。">
-</picture>
+[![冻结假说、受控数值对照、独立场提取和反例驱动解释修订的示意图。](assets/research-portal/light/hypothesis-revision.svg#gh-light-mode-only)](assets/research-portal/light/hypothesis-revision.svg#gh-light-mode-only)
+[![冻结假说、受控数值对照、独立场提取和反例驱动解释修订的示意图。](assets/research-portal/dark/hypothesis-revision.svg#gh-dark-mode-only)](assets/research-portal/dark/hypothesis-revision.svg#gh-dark-mode-only)
 
 | Run 档案 | 活动及证据边界 |
 |---|---|
@@ -530,10 +472,8 @@ P1 降低了 U2 极差和底边拉伸积分，却翻转弯曲符号，使弯曲�
 
 Stage 5 发布索引含 **395 条证据记录**，其中 **193 条公开投影指向 178 个不同文件**。发布内容索引 **24 项声明**、**94 份不同数值 CSV**、165,450 条历史底边节点观测、32 份终态场数据及原有的 14 组明暗主题图。各数值分母不同：同图两种主题只算一组，许多节点行与端点行复用同一算例。八组四元对照和 27,216 条端点–区域记录也复用前述案例。原始 ODB/CAE 和 Stage 2–4 完整私有资产未收进普通 Git；部分文件具有公开身份与哈希，访问条件另有登记。 [公开清单](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/PUBLIC_EVIDENCE_MANIFEST.csv) · [获取条件](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/DATA_AVAILABILITY.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/evidence-chain.svg">
-  <img src="assets/research-portal/light/evidence-chain.svg" alt="科研声明沿 Run、案例及模型身份追溯至场提取、派生数据和解释；外部哈希标识文件身份，实际获取另查清单。">
-</picture>
+[![科研声明沿 Run、案例及模型身份追溯至场提取、派生数据和解释；外部哈希标识文件身份，实际获取另查清单。](assets/research-portal/light/evidence-chain.svg#gh-light-mode-only)](assets/research-portal/light/evidence-chain.svg#gh-light-mode-only)
+[![科研声明沿 Run、案例及模型身份追溯至场提取、派生数据和解释；外部哈希标识文件身份，实际获取另查清单。](assets/research-portal/dark/evidence-chain.svg#gh-dark-mode-only)](assets/research-portal/dark/evidence-chain.svg#gh-dark-mode-only)
 
 **从 Stage 5 冻结版本复算。** 用 Python 3.11 与 NumPy 2.x 读取场；该版本的图使用 Matplotlib 3.10。以下命令读取公开缓存及表格，重算 32 个投影、28 个残差和八组交互，无需求解器或训练作业。分支指南另列图形再生成及验证步骤。 [复算指南](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/REPRODUCIBILITY.md) · [脚本](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/dd891702fc17ad15ac5579857797bfaa71bb4fc5/scripts/reproduce)
 
