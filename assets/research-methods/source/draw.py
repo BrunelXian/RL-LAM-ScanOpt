@@ -118,7 +118,7 @@ def algorithms(theme):
     for x,s in zip(columns,["Method","Supervision or reward","Output"]):p.text(x,92,s,16,p.green,True)
     rows=[("Engineering rule","Prescribed spatial criterion","Next legal track"),
           ("Trees / GNN","Complete order + measured label","Scalar for screening"),
-          ("Pointer MLP","Next recorded track given prefix","Masked next-track scores"),
+          ("Run26 shared MLP","Recorded next legal choice","Masked next-track scores"),
           ("MaskablePPO","Surrogate at completed order","Policy-generated order")]
     for i,row in enumerate(rows):
         y=132+41*i
