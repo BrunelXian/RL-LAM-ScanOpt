@@ -1,33 +1,43 @@
 # RL-LAM-ScanOpt
 
-**从学习选择下一条轨道，到解释扫描留下的形貌**
+**激光增材制造的扫描顺序研究：从学习选择下一轨，到解释终冷形貌**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [科研索引](docs/RESEARCH_INDEX.md) · [方法与来源登记](docs/METHOD_LINEAGE.md)
 
-激光依次访问一组轨道，每条只扫一次。控制器可以学会把轨道全部扫完，它还能学会让冷却后的工件更平吗？项目由这个工程问题出发。最早的控制器读取一张热记忆图，每走一步都得到奖励。后来发现，有些合法且高分的路径仍把热量集中在局部，评价器本身也成了研究对象。
+<a name="findings"></a>
 
-研究逐步形成两个相连的问题。**哪些排列值得花费一次有限元求解？** 工程规则、监督评分器与策略先在固定 N、后在四种原生轨道数上接受检验。**冷却之后，材料里还能读出多少扫描顺序的影响？** 材料激活失败、变形对时间增量敏感，限定了能研究这个问题的模型。随后通过反序、镜像和局部交换，研究才把计算得到的轴向塑性应变场与有符号弯曲联系起来。实物验证仍待完成。
+## 六项核心研究发现
 
-[研究问题](#question) · [研究演变](#evolution) · [RL 环境](#environment) · [奖励诊断](#reward) · [双层架构](#bilevel) · [教师标签生产](#teacher) · [固定 N](#search) · [可变 N 与 PPO](#learning) · [模型可靠性](#fea) · [机制研究](#discoveries) · [公式与残差](#model) · [历史依赖](#history) · [工程指标](#trade) · [科研协作](#agents) · [贡献与复现](#contributions) · [数据](#evidence) · [引用](#navigation) · [实验方向](#experiments)
+### 第一部分 · 工程智能
 
-<a name="question"></a>
+#### 1. 双层 FEA 教师架构让强化学习与工程搜索共享物理反馈
 
-## 研究背景与科学问题
+策略与工程规则可以低成本提出大量完整排列，Abaqus 只对选定的一批做有限元分析（FEA），求解到终冷。得到的位移、塑性应变和拉应力指标成为下一轮筛选的训练标签。在可变轨数研究中，同一轨道数内的教师排名还用来训练代理模型，为 PPO 生成的完整排列提供终端奖励。这样的分工支持了从固定 N32 到 12、16、24、40 轨原生模型的研究。 [由教师指标构造奖励](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [双层搜索如何工作](#bilevel)
 
-给定轨道位置、材料、几何、支承和热载时序，研究变量是各轨道接受热输入的先后顺序。每条轨道恰好被访问一次，可行排列数随轨道数呈阶乘增长。
+#### 2. 学习辅助搜索找到的 N32 排列，使位移极差降至奇偶交错的一半以下
 
-$$
-\pi=(a_1,\ldots,a_N),\qquad \lbrace a_1,\ldots,a_N\rbrace=\lbrace 0,\ldots,N-1\rbrace,\qquad |\Omega_N|=N!,\qquad 32!\simeq2.63\times10^{35}.
-$$
+研究从模仿工程规则的下一步选择，发展到依据教师标签生成、筛选新的扫描组合。已评价的 N32 候选中，RLU2M_A28_V01 也将奇偶轨道分组，却在组内折返（23 → 29 → 27 → 25 → 31）。其终冷后参考区域的竖向位移极差为 **47.09 µm**。已评价工程规则中表现最好的奇偶交错（odd–even）为 **99.72 µm**。两者分别是 234 条 GNN/RL 家族候选和 9 条有教师标签的工程对照中的 FEA 最小值。 [固定 N 的教师对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [归档的 N32 排列](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_combined552_plus_N32_teacher_dataset.csv)
 
-1. 哪些工程规则或学习得到的生成器，能够在热机械有限元教师模型（FEA teacher）评价时给出较小变形？低成本评价器可以筛选候选，送算并提取结果之后才获得相应数值标签。
-2. 路径描述符能否保留下一条轨道被加热前的局部温度、约束和既有塑性状态？时间反序和空间镜像提供了区分有向历史与无向统计量的对照。
-3. 在同一数值背景内，有符号场的空间加权能否解释形状变化的方向和幅值？第二次局部交换的作用如何依赖第一次交换留下的状态？哪些效应可以在实物上测量？
+#### 3. 智能体根据反例决定下一轮有限元实验该问什么
 
-[![示意图：同一组轨道以不同顺序受热，FEA 教师标签反馈到代理筛选过程。](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)
-[![示意图：同一组轨道以不同顺序受热，FEA 教师标签反馈到代理筛选过程。](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)
+在 AgentHub 中，Mechanism 提出假说，CAE 准备受控的扫描改动，ODB 独立检查场数据，人类研究者设定预算并授权求解。三次局部交换中，首次改变的扫描事件均使应变投影按预期向负方向变化，但终态弯曲的绝对值都增大了。团队据此改变了问题：在四种不同的背景排列下，能否用*终态*塑性场解释最终弯曲？ [改变研究方向的观察与反例](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md)
 
-*示意图。改变访问顺序会改变局部预热、后续塑性流动条件和应力重分布；温度、应力和应变的历史共同演化。* [有限元假设](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
+### 第二部分 · 激光增材制造科学发现
+
+#### 4. 改变扫描顺序，可以同时降低变形和残余拉应力
+
+轨道的访问次序决定了各区域何时再次受热。在 N40 栅格基线上交换两对轨道（G2_B0 → G2_C12），终冷后全域竖向位移极差从 **1,446.41 降至 1,283.15 µm**，底边轴向残余拉应力（S11）正峰值从 **6.23 降至 2.93 MPa**。四种背景的 28 条变体中，有 10 条相对各自基线同时降低了这两个指标和底边拉应力积分。 [同背景工程指标逐例对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all32_engineering_tradeoffs.csv)
+
+#### 5. 双尺度扫描设计：全局分散热输入，局部调节扫描连续性
+
+逐行扫描固定了邻轨的访问顺序，随机排列把时机交给偶然，单纯拉大跳距则偏重空间分散。Method C 同时考察空间分散度与近期受热邻轨，在六个相同掩码对照中五次优于逐行扫描。后续研究检验了一个双尺度思路：将热输入分散到整个工件以控制整体热积累，同时让部分邻轨在时间上成组。1,228 个归档案例显示，两种尺度在部分轨道数下存在交互。单纯增大跳距无法稳定获得低变形。 [双尺度假说检验](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/hypothesis_decision_table.csv) · [Method C 对照](#search)
+
+#### 6. 方向塑性应变场定量联系了扫描历史与终冷形貌
+
+在 N40 参考案例中，仅将访问次序反转，有符号弯曲就从 +147.81 变为 +12.04 µm。空间镜像在报告精度内分别保留了这两个值。将终态轴向塑性应变 PE11 按空间位置与厚度方向力臂加权，得到 C11。每种背景使用一个已知 FEA 基线，C11 改变量在 **28/28 个扰动**中与弯曲变化同向，场量归算弯曲的**平均绝对残差为 3.36 µm**。双交换还揭示了非加和性，交互贡献既可在不同区域间抵消，也可在扫描历程中抵消。 [逐例场量与弯曲残差](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv) · [双交换交互对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_interaction_summary.csv)
+
+[![四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)
+[![四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)
 
 <a name="evolution"></a>
 
@@ -45,6 +55,31 @@ $$
 | [3 · Variable N](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage3/variable-n-optimisation-and-rl) | 轨数和教师几何改变后，搜索与策略生成能否继续工作？分 N 校准支持搜索，PPO 增加了实际评价的排列。 | 主动学习、图表示、下一轨模仿、动作掩码与教师反馈修正。 |
 | [4 · 物理建模](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | 实际新增材料能否替代对既有分区的热载？完整激活序列失败，支承条件和数值控制因而成为独立研究问题。 | 单滴算例、四臂求解器干预与独立的成对边界条件研究。 |
 | [5 · 科学发现](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | 反序、镜像及局部扰动将方向塑性场与形貌联系起来；G3_C34 双交换在扫描过程中的弯曲交互远大于终冷时的净交互。 | 历史证据、冻结假说、分阶段揭示结果和 CAE/ODB 独立复核；实物实验仍待开展。 |
+
+[核心发现](#findings) · [研究问题](#question) · [研究演变](#evolution) · [RL 环境](#environment) · [奖励诊断](#reward) · [双层架构](#bilevel) · [教师标签生产](#teacher) · [固定 N](#search) · [可变 N 与 PPO](#learning) · [模型可靠性](#fea) · [机制研究](#discoveries) · [公式与残差](#model) · [历史依赖](#history) · [工程指标](#trade) · [科研协作](#agents) · [贡献与复现](#contributions) · [数据](#evidence) · [引用](#navigation) · [实验方向](#experiments)
+
+<a name="question"></a>
+
+## 研究背景与科学问题
+
+激光依次访问一组轨道，每条只扫一次。控制器可以学会把轨道全部扫完，它还能学会让冷却后的工件更平吗？项目由这个工程问题出发。最早的控制器读取一张热记忆图，每走一步都得到奖励。后来发现，有些合法且高分的路径仍把热量集中在局部，评价器本身也成了研究对象。
+
+研究逐步形成两个相连的问题。**哪些排列值得花费一次有限元求解？** 工程规则、监督评分器与策略先在固定 N、后在四种原生轨道数上接受检验。**冷却之后，材料里还能读出多少扫描顺序的影响？** 材料激活失败、变形对时间增量敏感，限定了能研究这个问题的模型。随后通过反序、镜像和局部交换，研究才把计算得到的轴向塑性应变场与有符号弯曲联系起来。实物验证仍待完成。
+
+给定轨道位置、材料、几何、支承和热载时序，研究变量是各轨道接受热输入的先后顺序。每条轨道恰好被访问一次，可行排列数随轨道数呈阶乘增长。
+
+$$
+\pi=(a_1,\ldots,a_N),\qquad \lbrace a_1,\ldots,a_N\rbrace=\lbrace 0,\ldots,N-1\rbrace,\qquad |\Omega_N|=N!,\qquad 32!\simeq2.63\times10^{35}.
+$$
+
+1. 哪些工程规则或学习得到的生成器，能够在热机械有限元教师模型（FEA teacher）评价时给出较小变形？低成本评价器可以筛选候选，送算并提取结果之后才获得相应数值标签。
+2. 路径描述符能否保留下一条轨道被加热前的局部温度、约束和既有塑性状态？时间反序和空间镜像提供了区分有向历史与无向统计量的对照。
+3. 在同一数值背景内，有符号场的空间加权能否解释形状变化的方向和幅值？第二次局部交换的作用如何依赖第一次交换留下的状态？哪些效应可以在实物上测量？
+
+[![示意图：同一组轨道以不同顺序受热，FEA 教师标签反馈到代理筛选过程。](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)
+[![示意图：同一组轨道以不同顺序受热，FEA 教师标签反馈到代理筛选过程。](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)
+
+*示意图。改变访问顺序会改变局部预热、后续塑性流动条件和应力重分布；温度、应力和应变的历史共同演化。* [有限元假设](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
 
 <a name="environment"></a>
 
@@ -347,9 +382,6 @@ G1 是时间反序参照，G2 为 raster，G3 为 maximin，G4 为四分区交�
 | MAE | 3.3598 µm |
 | RMSE | 4.2767 µm |
 | 最大绝对误差 | 9.2474 µm |
-
-[![四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)
-[![四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)
 
 方向正确仍可能有较大相对误差。**G3_S1** 的 Δbow 为 −8.932 µm、ΔC11 为 −2.296 µm，误差 +6.637 µm。最大绝对误差 **G3_C12** 对应 −60.916 和 −51.669 µm，误差 +9.247 µm；误差由未舍入值计算。28/28 统计有符号变化的方向，其中也包括变形增大的情形。这些计数对应归档的辐射设置。 [辐射输入复核](docs/MODEL_INPUT_REVIEW.md) · [全部残差 · S5-C12](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv)
 

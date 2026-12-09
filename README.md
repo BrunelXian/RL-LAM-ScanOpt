@@ -1,33 +1,43 @@
 # RL-LAM-ScanOpt
 
-**From learning which track to visit next to explaining the shape left by a scan**
+**Scan planning in laser additive manufacturing, from learning the next track to explaining the cooled shape**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Research index](docs/RESEARCH_INDEX.md) · [Methods and source register](docs/METHOD_LINEAGE.md)
 
-A laser visits the same set of tracks once each. A controller can learn to cover them all. Can it also choose a sequence that leaves the cooled workpiece flat? This project began with that engineering question. At first the controller saw a small thermal-memory map and received a reward after every action. When legal, high-scoring paths still concentrated heat, the team had to investigate the evaluator as carefully as the policy.
+<a name="findings"></a>
 
-The work therefore has two connected questions. **Which permutations merit an expensive solve?** Engineering rules, learned scorers and policies proposed answers, first at fixed N and then across four native track counts. **What remains of a permutation in the material after cooling?** Failed material-activation runs and sensitivity to time increments narrowed the models in which that question could be examined. Controlled reversals, reflections and local swaps finally connected the computed axial plastic-strain field to signed bow. Physical validation is still open.
+## Key Research Findings
 
-[Question](#question) · [History](#evolution) · [RL environment](#environment) · [Reward diagnostics](#reward) · [Two-level search](#bilevel) · [Building teacher labels](#teacher) · [Fixed N](#search) · [Variable N and PPO](#learning) · [Model reliability](#fea) · [Mechanisms](#discoveries) · [Equations and residuals](#model) · [History dependence](#history) · [Engineering metrics](#trade) · [AgentHub](#agents) · [Contributions and reproduction](#contributions) · [Data](#evidence) · [Citation](#navigation) · [Experiments](#experiments)
+### Part I · Engineering Intelligence
 
-<a name="question"></a>
+#### 1. A two-level search connects reinforcement learning to an FEA teacher
 
-## Research overview and scientific questions
+Policies and engineering rules can propose many complete scan orders cheaply. Abaqus runs finite element analysis (FEA) on a selected batch through final cooling. Its displacement, plastic strain and tensile metrics supply labels for the next round of screening. In the variable-N study, ranks within each track count also supplied targets for a surrogate that scored completed PPO episodes. This division of work took the search from fixed N32 to native 12-, 16-, 24- and 40-track models. [Teacher-derived reward targets](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [How the two levels interact](#bilevel)
 
-Hold the track locations, material, geometry, supports and heating schedule fixed. Choose the order in which heat visits the tracks. An order is a permutation, with each track visited once. The number of candidates grows factorially.
+#### 2. Learning-assisted search found an N32 order with less than half the odd–even displacement range
 
-$$
-\pi=(a_1,\ldots,a_N),\qquad \lbrace a_1,\ldots,a_N\rbrace=\lbrace 0,\ldots,N-1\rbrace,\qquad |\Omega_N|=N!,\qquad 32!\simeq2.63\times10^{35}.
-$$
+The search progressed from imitating engineering choices to generating and screening new combinations against teacher labels. The best N32 candidate, RLU2M_A28_V01, grouped odd and even tracks but doubled back within a group (23 → 29 → 27 → 25 → 31). Its final vertical displacement range in the reference region was **47.09 µm**. Odd–even interlacing, the strongest measured engineering rule, reached **99.72 µm**. These were the best FEA results among 234 GNN/RL-family candidates and nine labelled engineering baselines, respectively. [Fixed-N teacher comparison](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Archived N32 orders](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_combined552_plus_N32_teacher_dataset.csv)
 
-1. Which engineering rules or learned generators yield low distortion when a thermo-mechanical finite-element (FE) solver evaluates the candidate? A cheap evaluator can screen a shortlist. Only the teacher calculation supplies that candidate’s numerical label.
-2. Can an order descriptor retain enough information about which regions are hot, restrained or already plastically deformed when the next track is heated? Reversal and mirror tests separate features that lose the arrow of time from those that retain it.
-3. Can a signed, spatially weighted field explain the direction and magnitude of a shape change within the same numerical background? How does a second local change depend on the first, and which of these effects could a specimen test resolve?
+#### 3. An agent team used counterexamples to choose the next FEA experiment
 
-[![Schematic of the same tracks visited in different orders and the feedback from FEA teacher labels to surrogate selection.](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)
-[![Schematic of the same tracks visited in different orders and the feedback from FEA teacher labels to surrogate selection.](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)
+In AgentHub, Mechanism framed hypotheses, CAE prepared controlled scan changes and ODB independently examined the fields. Human researchers set the budget and authorised solves. In three local swaps the first changed event shifted the strain projection in the expected negative direction, yet the final bow grew in magnitude. The team changed the question: how well could the *final* plastic field explain bow across four different starting patterns? [Observations that changed the investigation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md)
 
-*Schematic. Changing order can change local preheat, subsequent plastic flow and stress redistribution. The resulting temperature, stress and strain histories vary together.* [FE assumptions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
+### Part II · LAM Scientific Findings
+
+#### 4. Changing scan order can reduce both distortion and residual tension
+
+Reordering the tracks changes when each region is reheated. In the N40 raster case, swapping two pairs of tracks (G2_B0 → G2_C12) reduced the full vertical displacement range from **1,446.41 to 1,283.15 µm** and the bottom-edge peak tensile axial stress (S11) from **6.23 to 2.93 MPa** after cooling. Across four backgrounds, 10 of 28 variants lowered both quantities and the bottom-edge tensile-stress integral relative to their own baseline. [Matched engineering results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all32_engineering_tradeoffs.csv)
+
+#### 5. Designing at two scales by spreading heat globally and tuning local continuity
+
+Raster fixes the order of neighbouring passes, random ordering leaves their timing to chance, and a longest-jump rule favours separation. Method C combined spatial dispersion with a score for recently heated neighbours. It beat raster on five of six matched masks. A later study tested a two-scale design idea intended to limit heat build-up across the plate while keeping some neighbouring passes grouped in time. Across 1,228 archived cases the two scales interacted at some track counts. Longer jumps alone gave no consistent route to low distortion. [Two-scale hypothesis tests](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/hypothesis_decision_table.csv) · [Method C comparisons](#search)
+
+#### 6. The signed plastic-strain field tracks how scan history changes the cooled shape
+
+In the N40 reference case, reversing time order changed signed bow from +147.81 to +12.04 µm. Mirroring the tracks preserved each value to the reported precision. Weighting final axial plastic strain (PE11) by its position and through-thickness lever arm gives C11. With one known FEA baseline per background, the change in C11 matched the direction of bow change in **28 of 28 perturbations**, with a **3.36 µm mean absolute residual**. Paired swaps revealed non-additive responses, with substantial cancellation across regions and over time. [Case-by-case field-to-bow residuals](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv) · [Double-swap interactions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_interaction_summary.csv)
+
+[![Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)
+[![Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)
 
 <a name="evolution"></a>
 
@@ -45,6 +55,31 @@ The first study changed the policy while keeping its environment cheap. The next
 | [3 · Variable N](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage3/variable-n-optimisation-and-rl) | Would search and policy generation still work when the teacher geometry and track count changed? N-specific calibration guided search; PPO added evaluated permutations. | Active learning, graph representations, next-track imitation, masked actions and teacher-guided refinement. |
 | [4 · Physical modelling](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | Can deposition and activation replace prescribed heating in existing material? The full activation sequence failed. Support and numerical controls became questions in their own right. | Single-drop trials, four controlled solver interventions and an independent paired boundary-condition study. |
 | [5 · Scientific discovery](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | Reversal, reflection and local perturbations linked signed plastic fields to shape. In G3_C34 the bow interaction was much larger during scanning than after cooling. | Historical evidence, frozen hypotheses, staged release of outcomes and independent CAE/ODB review; physical experiments remain ahead. |
+
+[Key findings](#findings) · [Question](#question) · [History](#evolution) · [RL environment](#environment) · [Reward diagnostics](#reward) · [Two-level search](#bilevel) · [Building teacher labels](#teacher) · [Fixed N](#search) · [Variable N and PPO](#learning) · [Model reliability](#fea) · [Mechanisms](#discoveries) · [Equations and residuals](#model) · [History dependence](#history) · [Engineering metrics](#trade) · [AgentHub](#agents) · [Contributions and reproduction](#contributions) · [Data](#evidence) · [Citation](#navigation) · [Experiments](#experiments)
+
+<a name="question"></a>
+
+## Research overview and scientific questions
+
+A laser visits the same set of tracks once each. A controller can learn to cover them all. Can it also choose a sequence that leaves the cooled workpiece flat? This project began with that engineering question. At first the controller saw a small thermal-memory map and received a reward after every action. When legal, high-scoring paths still concentrated heat, the team had to investigate the evaluator as carefully as the policy.
+
+The work therefore has two connected questions. **Which permutations merit an expensive solve?** Engineering rules, learned scorers and policies proposed answers, first at fixed N and then across four native track counts. **What remains of a permutation in the material after cooling?** Failed material-activation runs and sensitivity to time increments narrowed the models in which that question could be examined. Controlled reversals, reflections and local swaps finally connected the computed axial plastic-strain field to signed bow. Physical validation is still open.
+
+Hold the track locations, material, geometry, supports and heating schedule fixed. Choose the order in which heat visits the tracks. An order is a permutation, with each track visited once. The number of candidates grows factorially.
+
+$$
+\pi=(a_1,\ldots,a_N),\qquad \lbrace a_1,\ldots,a_N\rbrace=\lbrace 0,\ldots,N-1\rbrace,\qquad |\Omega_N|=N!,\qquad 32!\simeq2.63\times10^{35}.
+$$
+
+1. Which engineering rules or learned generators yield low distortion when a thermo-mechanical finite-element (FE) solver evaluates the candidate? A cheap evaluator can screen a shortlist. Only the teacher calculation supplies that candidate’s numerical label.
+2. Can an order descriptor retain enough information about which regions are hot, restrained or already plastically deformed when the next track is heated? Reversal and mirror tests separate features that lose the arrow of time from those that retain it.
+3. Can a signed, spatially weighted field explain the direction and magnitude of a shape change within the same numerical background? How does a second local change depend on the first, and which of these effects could a specimen test resolve?
+
+[![Schematic of the same tracks visited in different orders and the feedback from FEA teacher labels to surrogate selection.](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)](assets/research-portal/light/order-and-teacher.svg#gh-light-mode-only)
+[![Schematic of the same tracks visited in different orders and the feedback from FEA teacher labels to surrogate selection.](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)](assets/research-portal/dark/order-and-teacher.svg#gh-dark-mode-only)
+
+*Schematic. Changing order can change local preheat, subsequent plastic flow and stress redistribution. The resulting temperature, stress and strain histories vary together.* [FE assumptions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
 
 <a name="environment"></a>
 
@@ -347,9 +382,6 @@ G1 is the time-reversed reference, G2 raster, G3 maximin and G4 quarter-interlea
 | MAE | 3.3598 µm |
 | RMSE | 4.2767 µm |
 | Maximum absolute error | 9.2474 µm |
-
-[![Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)
-[![Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)
 
 A correct sign need not give a small relative error. **G3_S1** had Δbow −8.932 µm and ΔC11 −2.296 µm (error +6.637 µm). **G3_C12**, the largest absolute error, had −60.916 and −51.669 µm respectively (error +9.247 µm). Errors quoted here were calculated before rounding each component. 28/28 counts directions of signed change, including changes that increase deformation. These counts apply to the archived radiation setting. [Radiation input review](docs/MODEL_INPUT_REVIEW.md) · [All residuals · S5-C12](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv)
 
