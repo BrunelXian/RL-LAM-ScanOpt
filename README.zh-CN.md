@@ -1,14 +1,14 @@
 # RL-LAM-ScanOpt
 
-**从扫描顺序优化到智能体主导的增材制造科学发现**
+**从学习选择下一条轨道，到解释扫描留下的形貌**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [研究与证据索引](docs/RESEARCH_INDEX.md) · [复算数值结果](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/REPRODUCIBILITY.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [科研索引](docs/RESEARCH_INDEX.md) · [方法与来源登记](docs/METHOD_LINEAGE.md)
 
-两次扫描可以经过完全相同的轨道，却在冷却后留下不同的形状。在一组 40 轨模型中，将访问顺序倒放，有符号弯曲振幅从 +147.810 µm 降至 +12.039 µm；沿板长镜像轨道，两组振幅在报告精度内分别保持。材料经历的哪一部分历史会留在终态形貌里？ [成对 FEA 观测](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run006/independent_final_engineering_metrics.csv)
+激光依次访问一组轨道，每条只扫一次。控制器可以学会把轨道全部扫完，它还能学会让冷却后的工件更平吗？项目由这个工程问题出发。最早的控制器读取一张热记忆图，每走一步都得到奖励。后来发现，有些合法且高分的路径仍把热量集中在局部，评价器本身也成了研究对象。
 
-项目最初寻找残余位移较小的排列。后来，模型保存了原生积分点的有符号塑性应变，研究者每次只交换一对或两对扫描事件，才得以检验局部变化怎样传到整体形貌。在 28 个相关扰动中，以各背景已知基线校准后，**变体实际 FEA 终态轴向塑性应变**的空间投影在 28/28 例中给出了相同的弯曲变化方向，平均绝对误差为 3.3598 µm。实物验证仍待完成。 [逐例证据](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv)
+研究逐步形成两个相连的问题。**哪些排列值得花费一次有限元求解？** 工程规则、监督评分器与策略先在固定 N、后在四种原生轨道数上接受检验。**冷却之后，材料里还能读出多少扫描顺序的影响？** 材料激活失败、变形对时间增量敏感，限定了能研究这个问题的模型。随后通过反序、镜像和局部交换，研究才把计算得到的轴向塑性应变场与有符号弯曲联系起来。实物验证仍待完成。
 
-[科学问题](#question) · [五个阶段](#evolution) · [优化与 RL](#search) · [有限元与可靠性](#fea) · [机制发现](#discoveries) · [公式与误差](#model) · [历史依赖](#history) · [工程权衡](#trade) · [AgentHub 与 Run](#agents) · [数据与复算](#evidence) · [分支与引用](#navigation) · [实物验证](#experiments)
+[研究问题](#question) · [研究演变](#evolution) · [RL 环境](#environment) · [奖励诊断](#reward) · [双层架构](#bilevel) · [教师标签生产](#teacher) · [固定 N](#search) · [可变 N 与 PPO](#learning) · [模型可靠性](#fea) · [机制研究](#discoveries) · [公式与残差](#model) · [历史依赖](#history) · [工程指标](#trade) · [科研协作](#agents) · [贡献与复现](#contributions) · [数据](#evidence) · [引用](#navigation) · [实验方向](#experiments)
 
 <a name="question"></a>
 
@@ -35,6 +35,8 @@ $$
 
 ## Stage 1–5 的研究演变
 
+最初试验固定一个廉价环境，改变策略；随后固定轨道几何，改用物理教师评价；可变 N 研究又改变了几何。每次转向都改变了证据的单位：一个训练回合、一次教师作业、同 N 内的一次对照、一个受控场量扰动，各自能回答不同的问题。
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/research-evolution.svg">
   <img src="assets/research-portal/light/research-evolution.svg" alt="两条研究线：从热代理到基于场的机制研究，从常规搜索到人类授权求解与多角色假说审查。">
@@ -48,9 +50,92 @@ $$
 | [4 · 物理建模](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | 实际新增材料能否替代对既有分区的热载？完整激活序列失败，支承条件和数值控制因而成为独立研究问题。 | 单滴算例、四臂求解器干预与独立的成对边界条件研究。 |
 | [5 · 科学发现](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | 反序、镜像及局部扰动将方向塑性场与形貌联系起来；双交换揭示了近似可加终态所掩盖的历史交互。 | 历史证据、冻结假说、分阶段揭示结果和 CAE/ODB 独立复核；实物实验仍待开展。 |
 
+<a name="environment"></a>
+
+## 最初的 RL 问题：一步该让策略决定什么
+
+最初的计划是在一个受限沉积区域内，用廉价代理量表示应力风险，并以逐行、随机和贪心策略作对照。选择 RL 的理由是，当前一笔会改变下一笔面对的状态。实现中把 TWI 字形目标降采样到 64 × 64 网格，策略读入目标掩码、已扫描掩码和截断归一化的热图三个通道。即使已访问的单元集合相同，访问先后不同也可能留下不同热图。 [最初研究计划](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/PROJECT_PLAN.md) · [早期实现记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/WORK_SUMMARY.md) · [条带环境](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/env_scan.py)
+
+最早的逐格动作比实际希望控制的一笔更细。条带环境把同一竖线上连续的目标格合成一条带，一次离散动作选一条未访问的条带。环境按确定顺序走完其中各格，每格沉积高斯热斑，与零填充的 3 × 3 邻域混合并衰减，整条完成后才返回一个标量奖励。混合系数为 0.08，保留系数为 0.96。这些网格值描述计算中的热记忆，未标定为温度、应变或应力。 [条带环境](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/env_scan.py) · [热代理更新](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/core/thermal.py)
+
+动作掩码只开放合法且尚未访问的条带。完成覆盖或用尽合法条带即结束，累计五次非法选择也结束；默认步数上限是条带数的两倍。训练入口采用卷积图像策略的 MaskablePPO。历史报告记录了 1,792 个训练回合，评估策略均能完成覆盖；热代理峰值在逐行、随机、冷区优先贪心和 PPO 下分别为 0.555、0.292、0.326、0.512。仅凭覆盖率已经无法判断策略是否学到了热规划。 [训练入口](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/train_maskable_ppo.py) · [策略对照与训练快照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/environment.svg">
+  <img src="assets/research-methods/light/environment.svg" alt="示意目标、已访问和热记忆三个通道，旁列条带合法性条件。">
+</picture>
+
+<a name="reward"></a>
+
+## 早期奖励实际教会了策略什么
+
+条带策略评估快照属于更早的一版奖励。在该提交中，环境按累计覆盖率计分（系数 1.0），扣除整图热场方差（0.5）与峰值（0.1），再用倒数形式奖励较小的局部温差（0.25）与较弱的热点聚集（0.2），非法选择默认扣 100 分。下表属于后来拆分奖励项的版本，对一次合法动作中的新增覆盖付一次奖励，另列再热与移动。这样才能判断训练快照和奖励诊断各自使用了哪一版目标。 [条带快照的奖励代码](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/79a2dc270d9b7339ece29355239d89b350959b81/rl/env_scan.py) · [分项奖励首次实现](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/080550238dee388647cc734369ad087e085cf309/core/reward.py)
+
+Stage A 的实现把覆盖进度、热代价和移动代价分别记录。下表为条带环境默认值。非法动作走独立分支，扣 5 分；预留的支撑风险项在这一版贡献为零。日志保留分项值，研究者可以拆开累计回报检查。 [奖励实现](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/core/reward.py) · [奖励分项表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_terms_contribution_summary.csv)
+
+| 分项 | 默认贡献 | 合法动作时实际读取的量 |
+|---|---:|---|
+| 覆盖／完成 | +1 / +8 | 本动作覆盖了新格／最终全覆盖 |
+| 峰值／方差 | −0.8 / −1.0 | 动作后目标域热图的最大值与方差，各乘对应权重 |
+| 局部再热 | −1.2 | 代表格周围有效窗口中，动作前的平均热量 |
+| 移动 | −0.3 | 相邻动作中心距离除以网格对角线 |
+
+20 条掩码随机轨迹（种子 100–119）中，覆盖与完成占各项绝对奖励总量的 68.7%，热惩罚占 25.1%，移动占 6.2%。每条带平均包含 15.89 格（4–24 格）；单独加入一条带时，峰值增量约 0.4803，各选项间标准差仅 0.0001。早期窗口相邻率在 PPO、随机和距离感知规则下分别为 0.944、0.059、0.000。策略学到了可重复的局部访问次序，而孤立条带间的峰值差异很难为决策提供区分度。 [奖励诊断](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_signal_summary.txt) · [孤立条带试验](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_stripe_action_impact_summary.txt) · [局部聚集诊断](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_policy_clustering_summary.txt)
+
+一次标定把再热权重调至 1.44、移动权重调至 0.45，距离感知规则与随机策略的回报差由 75.743 扩至 102.647。另一组试验把条带切成六段，或让动作同时选择条带、起点和长度。固定六段的 PPO 冒烟试验完整覆盖且无非法动作，但相对随机的总奖励改善仅 +0.6%，未达到当时预设目标。调整评分能拉开规则之间的距离，工件质量是否改善仍需独立度量。 [权重标定](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/reward_calibration_interpretation.txt) · [分段动作对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/variable_segment_diagnostics_summary.txt) · [六段动作策略评价](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/ppo_smoke_segment6_verdict.txt)
+
+方向 primitive 试验把平均影响格数从 2.67 降至 1.91，但热项占比为 0.227，固定六段则为 0.261。缩小动作几何影响范围后，希望增强的热信号仍未恢复。 [方向动作对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/directional_primitive_action_verdict.txt)
+
+继续训练前，研究者先问 selector 能否区分各个下一步。4 月 22 日记录描述三张状态图、四张候选预览和四张评分图，共 11 个通道。预览评分最低的选择与全局最冷选择的一致率为 0.525，评分间距均值 0.0292，第十百分位为零。对候选前缀续推至终点，第一、第二名的间距中位数为 0.214，跨重启成对排序一致率为 0.556。前、中、后段的间距中位数从 0.751 降至 0.215、0.036，研究者暂停了 selector 训练。本次能核对到这些数值的同期报告，逐候选排名导出和完整预览实现仍缺独立复核。 [4 月 22 日诊断记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/TODAY_SUMMARY_2026-04-22.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/reward.svg">
+  <img src="assets/research-methods/light/reward.svg" alt="20 条掩码随机轨迹中绝对奖励的覆盖与完成、热、移动占比分别为 68.7%、25.1%、6.2%，下栏标明后期终端奖励。">
+</picture>
+
+<a name="bilevel"></a>
+
+## 双层搜索预算与教师奖励设计
+
+代理可以承担大量状态转移，而一次热机械求解必须跟踪完整序列直至冷却。LDED 适配器用完整排列及几何、工艺元数据连接两层。它的 N32 导出定义 100 × 40 mm 工作面、96 × 36 mm 覆盖区、3 mm 轨距与 36 mm 轨长，按名义 10 mm/s 换算每轨 3.6 s。这些是适配器交换文件的设置；后文 N40 教师另有几何与时序。 [适配器协议](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/lded_fea_teacher_pipeline.md)
+
+首批导出 46 条，包括 7 条工程锚点、10 条代理高分、5 条低分、8 条难区分、8 条多样随机与 8 条局部扰动排列。该批热代理峰值均为 1.0，终态方差约为 0.054540。锚点和模糊样本让廉价排序的失效域有机会暴露。导出仅为一次对照留位，取得标签还需完成求解与提取；外层再将物理量反馈给筛选模型，决定下一批预算。 [导出样本组成](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/fea_teacher_pool_lded_32track/fea_teacher_pool_summary.txt) · [适配器协议](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/lded_fea_teacher_pipeline.md)
+
+随后的 masked teacher **设计稿**提出回合中按移动和最近访问产生的热代价扣分，结束时与同掩码 baseline 的分数相减。草案列出归一化 U3、PEEQ 超过 0.002 的区域、残余 Mises 和预热方差。复用 baseline 必须对齐活动域与求解配置。U3 是这份设计稿里的分量；后期二维标签采用 U2，Stage 3 真正训练的 PPO 对合法中间步给零奖励。 [掩码奖励设计稿](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/stage2_reward_design_masked_teacher.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/bilevel.svg">
+  <img src="assets/research-methods/light/bilevel.svg" alt="双层架构中内层筛选排列，外层稀疏调用教师，并列出 46 条首批导出的六类抽样。">
+</picture>
+
+<a name="teacher"></a>
+
+## 一个排列怎样成为 Abaqus 教师标签
+
+一条标签要对齐四件事：案例身份、模型、载荷历史、指标定义。可变 N 原生系列为每个轨道数准备独立的 sanity CAE 与 journal。生成器按可用分区检查排列，将排列指向的物理轨道映射到该时刻的加热事件。N 为 12、16、24、40 时，试条长度依次为 28、36、52、84 mm，厚度都是 3 mm，对应 336、432、624、1,008 个 CPE4T 单元。因此换 N 也换了产生标签的物理模型。 [原生案例生成器](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/generate_probe60_from_sanity_base_nogui.py) · [模型及支承](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
+
+以有完整记录的 N40 pilot/RES0 为例，预分区 SS316L 平面应变条带采用温度相关材料参数；选中体区加热 0.2 s，轨间冷却 3.4 s，末端冷却 1,200 s。力学支承与热边界贯穿整个时序。排列需与生成的输入文件、支承集合和作业身份一并保存。核查完成记录和预期的最终冷却输出，再打开 ODB，在定义的位置与帧中提取节点 U2、应力和塑性量，记录字段单位，并将原始物理指标与后续排名分开保存。下文模型章节给出该工况的实际支承、网格、输出和可靠性检查。 [ODB 评价记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_08_variable_n_probe60_odb_teacher_validation/RUN_08_VARIABLE_N_PROBE60_ODB_TEACHER_VALIDATION_REPORT.md) · [模型及支承](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md) · [模型与可靠性](#fea)
+
+N32 的 multilag 作业说明了为何要逐项验收：32 个扫描步全部完成，却在最终冷却开始时失败。原输入关闭了 restart 写出，既无法从最后扫描步重启，也取不到所需的冷却位移标签。修订输入引入 10 s 冷却过渡，生产记录确认通过 datacheck 并正式启动；要给该修订版本排序，仍需完成的末帧。 [原作业与重启记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/eca63f11c88a533d61e50b40e8da400d90fe5e40/docs/abaqus_teacher_production_run_notes.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/teacher.svg">
+  <img src="assets/research-methods/light/teacher.svg" alt="以示意排列 (2,0,1) 展示轨道到加热事件的映射，以及求解完成、终态帧身份和字段提取的核查顺序。">
+</picture>
+
 <a name="search"></a>
 
-## Fixed-N 搜索、Variable-N 优化与强化学习
+## 固定 N：学习该对哪个物理量排序
+
+### 工程规则怎样进入训练与验证
+
+固定 N32 时，各生成器可以在同一组物理轨道上对比。逐行访问相邻轨道，奇偶交错分两遍访问，中心向外与边缘向内交换中心和边缘的受热先后，maximin 优先选择远轨。Method C 按空间间隔、近期热邻居和分散程度给剩余合法动作打分。研究者把候选和这些规则一起送给教师，也在完全相同的活动掩码上配对比较。直接过滤已有排列与在剩余轨道上重新执行规则，可能得到不同的对照。 [Stage 2 冻结总结](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md) · [冻结结果表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv)
+
+更换评价器会更换胜者。在同样的 48 个排列中，向终态目标加入预热 checkpoint，第一名由 mc_extra_001 变成 mc_extra_016，Method C 在前十中由 10 条变为 9 条。学习路线也分两种任务：成对排序比较两条完整路径，逐步模仿则从专家前缀学下一步。一旦策略自由生成前缀，早期错误也会改变后续输入。Run32 的 20 条入选序列中，surrogate 分与 teacher 内部分的 Spearman 仅 0.0301。研究者于是回到字段定义，检查排序所学的目标。 [归档实现与案例来源](docs/METHOD_LINEAGE.md) · [Stage 2 冻结总结](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md)
+
+Stage 2 Run44 的归档实现用均值池化的 GCN、GraphSAGE 以均方误差回归教师分量，成对 GraphSAGE 则学习一对候选中谁更优的 logits。这条路线可用来筛选已生成的排列；逐步模仿与后期 PPO 的输入和训练目标各有不同。 [Run21 与 Run44 源文件身份](docs/METHOD_LINEAGE.md)
+
+Run59a 发现旧位移标签混入了不同量。旧 predicted-U 对 pure U2 的 Spearman 为 −0.4121；用修订标签重训后，历史验证为 0.9286。两个相关系数各自对应特定的标签审计。经过后续候选生成和教师评价，Run63 的 RLU2M_A28_V01 达到 47.092337 µm。理解这个记录，还需知道下面的位移、塑性与拉伸评价口径。 [冻结结果表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [案例与标签沿革](docs/METHOD_LINEAGE.md)
 
 ### Stage 2 教师模型实际排序的量
 
@@ -72,7 +157,30 @@ Method C 用空间间隔和近期邻轨信息选择合法的下一轨，代理�
   <img src="assets/research-portal/light/fixed-n-comparison.svg" alt="N32 修正指标下各策略终态位移极差；odd–even 是强工程对照，各家族评价预算不同。">
 </picture>
 
-### 原生教师、历史池与 PPO 附录
+<a name="learning"></a>
+
+## 可变 N：学习评分、模仿动作与训练策略
+
+离开 N32 后，输入规模和物理标签同时变化。Probe60 给四个原生 N 各分配 15 条教师排列。监督 surrogate 读取完整顺序、N 和跳距等路径特征，目标从实测教师标签构造。留一 N 拟合检查模型能否在拟合时未见的轨道数上排好序；top-k 重合数检查是否找回有限评价池的头部。两者回答不同问题。主动学习再把教师预算分给预测高分、模型分歧、结构新颖和标定对照，新标签会改变下一轮评分器与候选池。 [Probe60 验证](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_11_variable_n_surrogate_reward_model_validation/RUN_11_VARIABLE_N_SURROGATE_REWARD_MODEL_VALIDATION_REPORT.md) · [教师预算分配](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_23_combined108_active_learning_coverage_calibration_design/RUN_23_COMBINED108_ACTIVE_LEARNING_COVERAGE_CALIBRATION_DESIGN_REPORT.md)
+
+Run06b 名为“graph pointer”的探针用启发式选择，记录为 training_performed=false。Run26 才在 combined108 上训练了两个不同的模型。GNN 用包括位置与访问时刻在内的九个节点特征编码各轨道，沿空间相邻线图传递三层消息，均值池化后拼接十个全局排列特征，以 Adam 和 smooth L1 损失回归标量奖励。留一 N 的宏平均 Spearman 为 0.8165，前五重合数均值为 2.0。到 combined172，Run29 在该次比较中得到 ExtraTrees 为 0.8451、GNN 为 0.7445。图结构能表达排列，却未稳定带来更好的筛选效果。 [启发式探针](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/src/experiments/run_06b_variable_n_graph_pointer_policy_probe_training.py) · [Run26 训练代码](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/run_26_gnn_graph_pointer_policy_candidate_generation.py) · [Run29 比较](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_29_combined172_surrogate_gnn_hybrid_policy_update_and_candidate_generation/RUN_29_COMBINED172_SURROGATE_GNN_HYBRID_POLICY_UPDATE_AND_CANDIDATE_GENERATION_REPORT.md)
+
+Run26 的 Pointer 用共享 MLP，根据当前前缀与每个候选的十个特征给下一轨打分，屏蔽已访问节点。行为克隆共 30 个 epoch，由真实排列给出前缀，下一真实动作的交叉熵按 0.25 + 1.75 × 整条排列奖励加权。生成阶段则读取自己的历史选择。Run27 的 64 条教师评价来自更早的 Run23/24 shortlist，单凭一条合法 Run26 采样无法取得这批标签。 [Run26 训练代码](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/run_26_gnn_graph_pointer_policy_candidate_generation.py) · [Run27 教师评价批次](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_27_shortlist64_odb_teacher_validation/RUN_27_SHORTLIST64_ODB_TEACHER_VALIDATION_REPORT.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/algorithms.svg">
+  <img src="assets/research-methods/light/algorithms.svg" alt="对比基于规则的选轨、整条排列回归、条件前缀模仿和终端奖励策略训练。">
+</picture>
+
+### MaskablePPO 训练时实际获得的信号
+
+v01 环境把状态填充到 483 维：归一化的 N、步数、上一步轨道，40 个已访问标志、40 个合法标志，以及 40 个轨道槽各十个特征。动作指定下一轨，掩码排除重复与填充位置；显式传入非法动作会以 −100 结束。合法但尚未完成的排列奖励为 **零**。到终点才由监督回归器对整条序列评分，并按 wrapper 配置截断。因此两批独立求解的排列之间，可以进行大量廉价策略训练。 [排列环境](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_scan_order_env.py) · [终端奖励实现](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_surrogate_env_wrapper.py)
+
+v01 先把各教师量按 N 内名次变成越大越好的分数。名为 reward_lex_u2_peeq_surfacet 的目标，是 U2 分加 0.1 倍 PEEQ 分和 0.01 倍拉伸分，次项仍可能改变标量次序。按验证排名相关性选出的模型是 HistGradientBoostingRegressor。训练汇总记录累计 200,352 步、4,394 个已记录回合。回报衡量的是拟合评价器；得到实际 U2 仍需单独求解。 [v01 排名目标](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [回归器选择](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/surrogate_reward_model/reports/surrogate_reward_model_selection_audit.json) · [训练回执](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_training/reports/ppo_training_summary.json)
+
+v02 针对 N24、N40 分别训练固定 N 策略。v03 又构造带 top-k 奖励的词典序名次目标，以及由 N 内百分位门控的目标；这里的 guard 使用历史百分位与惩罚，高分不能证明工程可行。三个 32 例批次之后，从已有策略 rollouts 选出 224 条扩展求解，这一批复用了 checkpoint。Stage W 对实测案例按 (U2, PEEQ, SurfaceT) 升序元组排序。因此动作合法性、训练偏好、工程阈值与最终排序分别在不同环节起作用。 [固定 N 训练](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/ppo_training_v02/v02_ppo_training_summary.json) · [v03 目标与门控](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/scripts/stageP_v03_prepare_teacher_dataset.py) · [扩展批次筛选](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_expansion_224_to_320/scripts/stageT_select_final_expansion_224_candidates.py) · [Stage W 排名](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py)
+
+### 冻结对照说明了什么
 
 Stage 3 分别构建 N12、N16、N24、N40 的几何、区域和热载步。原生教师测量终帧全域节点 U2 极差和最大 PEEQ；SurfaceT 从可用主应力或应力分量取全场拉伸代理量，换算后以应力单位报告，没有几何表面筛选。排名比较限定于相同 N 和指标。**332 条历史 N32** 保留 Stage 2 来源，单独计数。
 
@@ -86,7 +194,7 @@ Stage 3 分别构建 N12、N16、N24、N40 的几何、区域和热载步。原�
 
 Run78 冻结原生 **combined552**；后续 PPO 附录增加 320 条经 teacher 评价的记录。合计 872 条评价对应 **862 种不同的 (N, order)**。主动学习交替进行分 N 排序、候选多样化抽取、小批 teacher 评价和重训。早期 60 例探针中，ExtraTrees 使用家族与手工特征预测复合目标 target_reward_mean_all，留一 N 的宏平均 Spearman 为 0.76786，top-five 平均重合 3.75 个。后续针对这些 N 的反复校准改变了留出的含义。 [Probe60 验证](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_11_variable_n_surrogate_reward_model_validation/best_surrogate_configurations.csv) · [原生冻结表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_native_combined552_teacher_dataset.csv) · [带池标识的合表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_final_pool_320_evidence_freeze/frozen_tables/FROZEN_combined552_plus_PPO_final_pool_320_analysis_dataset.csv)
 
-轨道图编码空间邻接，graph pointer 选择未访问节点，动作掩码保证排列合法。早期带 pointer 名称的探针含启发式策略；后续 MaskablePPO 才以加权 U2、PEEQ 与拉伸项的代理奖励训练。终局使用真实 teacher 标签，并按词典序等口径排名。PPO 完成了策略生成至教师评价的证据链，在四个 N 上超过成熟代理辅助搜索 U2 已有纪录的次数均为 **0**。bootstrap 在既有教师库内按 N 分层、等预算抽样，参考分布只刻画该库。N32 推断和 N64 policy lift 属于原生冻结边界之外的探索。 [PPO 附录与排名协议](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3_ppo_final_pool_320_evidence_freeze/PPO_FINAL_POOL_320_EVIDENCE_FREEZE_REPORT.md)
+PPO 完成了策略生成至教师评价的证据链，在四个 N 上超过成熟代理辅助搜索 U2 已有纪录的次数均为 **0**。bootstrap 在既有教师库内按 N 分层、等预算抽样，参考分布只刻画该库。N32 推断和 N64 policy lift 属于原生冻结边界之外的探索。 [PPO 附录与排名协议](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3_ppo_final_pool_320_evidence_freeze/PPO_FINAL_POOL_320_EVIDENCE_FREEZE_REPORT.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/variable-n-pools.svg">
@@ -95,7 +203,9 @@ Run78 冻结原生 **combined552**；后续 PPO 附录增加 320 条经 teacher 
 
 <a name="fea"></a>
 
-## 有限元模型与数值可靠性
+## 教师能否进一步表示材料沉积？
+
+优化器只能搜索其教师已经表达的物理过程。取得优化结果的模型向已有分区输入热量；模拟沉积则要改变单元存在状态、换热表面以及新增材料所受的约束。在继续解释候选名次之前，这些变化本身需要数值核验。
 
 Stage 4 用 ModelChange 尝试引入新增材料：先预热基体，重激活单滴单元，共同加热并冷却。单滴算例完成；扩展到 32 滴则涉及变化的自由表面、约束和畸变。四臂受控试验给出了完整序列分别停在哪一步。
 
@@ -135,6 +245,8 @@ ALE 将中止推迟两步，所试稳定化设置反而使失败提前。单滴�
 <a name="discoveries"></a>
 
 ## 科学发现：改变扫描历史，哪些状态会保留下来？
+
+较优的位移名次说明工件移动幅度较小，却没有保留曲率的符号，也没有指明哪个应变分量与形貌有关。早期搜索还显示，修订标量标签就可能改变排序。机制研究于是回到保存的节点与积分点场，以反转时间、镜像空间或仅改一个局部轨道对作为控制。
 
 ### 从历史形貌到受控排列
 
@@ -403,6 +515,14 @@ P1 降低了 U2 极差和底边拉伸积分，却翻转弯曲符号，使弯曲�
 | [Run010](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/runs/Run010/README.md) | 复用既有历史核查四元差分，分解 42 区域及 81 个已保存的模拟端点。 |
 
 11 月 1 日的工作流复盘和 11 月 11 日的科研交接属于后续文档记录，已发布的正式科研 Run 截至 Run010。 [研究历史](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/RESEARCH_HISTORY.md)
+
+<a name="contributions"></a>
+
+## 贯穿项目的贡献与复现路径
+
+重访最初的学习问题，可从条带环境、训练快照和奖励分项表入手，在相同掩码和热代理设置下比较策略。检查固定 N 的工程结论，要按案例编号回到修正的位移表，保留 ROI、单位和工程对照。检查可变 N 的策略结论，则用排列与 N 对应原生池或 PPO 池，以最终教师量为准并识别重复排列。沿这条路径，可以分别回答路径是否合法、预测回报是否高、实际位移是否低。 [策略对照与训练快照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md) · [奖励分项表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_terms_contribution_summary.csv) · [冻结结果表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Stage W 排名](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py)
+
+机制研究可从同一 N40 背景的一条基线与一条扰动排列出发，经冻结协议、终态场、积分权和底边观测追到该例残差。Run010 进一步在每个四元组内复用四条相关路径，沿共同保存端点研究两次局部改动的交互。由此可分别准备论文的方法、结果和讨论：候选如何取得物理标签，优化在哪些工况有效或失败，以及场量解释还需哪些实物与跨工况检验。 [Stage 5 复算](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/REPRODUCIBILITY.md) · [方法与证据边界](docs/METHOD_LINEAGE.md)
 
 <a name="evidence"></a>
 

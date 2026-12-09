@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 323" role="img" aria-labelledby="title desc">
+<title id="title">What each model was trained to produce</title><desc id="desc">Supervised order regression, teacher-forced next-track imitation and terminal-reward policy learning have different outputs and validation.</desc>
+<rect width="760" height="323" rx="12" fill="#f7f5ed"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="40" fill="#253536" font-size="25" font-weight="650">What each model was trained to produce</text>
+<path d="M28 57 L732 57" fill="none" stroke="#d4d8cb" stroke-width="2" stroke-linecap="round"/>
+<text x="28" y="92" fill="#356961" font-size="16" font-weight="650">Method</text>
+<text x="194" y="92" fill="#356961" font-size="16" font-weight="650">Supervision or reward</text>
+<text x="443" y="92" fill="#356961" font-size="16" font-weight="650">Output</text>
+<text x="28" y="132" fill="#253536" font-size="15" font-weight="400">Engineering rule</text>
+<text x="194" y="132" fill="#253536" font-size="15" font-weight="400">Prescribed spatial criterion</text>
+<text x="443" y="132" fill="#253536" font-size="15" font-weight="400">Next legal track</text>
+<path d="M28 144 L732 144" fill="none" stroke="#d4d8cb" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="173" fill="#253536" font-size="15" font-weight="400">Trees / GNN</text>
+<text x="194" y="173" fill="#253536" font-size="15" font-weight="400">Complete order + measured label</text>
+<text x="443" y="173" fill="#253536" font-size="15" font-weight="400">Scalar for screening</text>
+<path d="M28 185 L732 185" fill="none" stroke="#d4d8cb" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="214" fill="#253536" font-size="15" font-weight="400">Pointer MLP</text>
+<text x="194" y="214" fill="#253536" font-size="15" font-weight="400">Next recorded track given prefix</text>
+<text x="443" y="214" fill="#253536" font-size="15" font-weight="400">Masked next-track scores</text>
+<path d="M28 226 L732 226" fill="none" stroke="#d4d8cb" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="255" fill="#253536" font-size="15" font-weight="400">MaskablePPO</text>
+<text x="194" y="255" fill="#253536" font-size="15" font-weight="400">Surrogate at completed order</text>
+<text x="443" y="255" fill="#253536" font-size="15" font-weight="400">Policy-generated order</text>
+<path d="M28 267 L732 267" fill="none" stroke="#d4d8cb" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="303" fill="#516365" font-size="16" font-weight="400">Only a matched solver job and field extraction give an FEA label.</text>
+</g></svg>

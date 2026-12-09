@@ -1,0 +1,15 @@
+# Research method figures · 前期方法图源
+
+Run the standard-library renderer from any directory with your chosen Python interpreter:
+
+    python draw.py
+
+Each SVG carries a title, description and selectable text. 图中离散网格与三轨加热例为示意，奖励占比来自已存诊断。
+
+| Figure | Kind · 类型 | Source |
+|---|---|---|
+| [environment](../light/environment.svg) · [dark](../dark/environment.svg) | State/action schematic · 状态动作示意 | [Stripe environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/env_scan.py) · [Thermal update](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/core/thermal.py) |
+| [reward](../light/reward.svg) · [dark](../dark/reward.svg) | Measured reward shares + schematic chronology · 实测奖励占比与版本沿革 | [Reward audit](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_signal_summary.txt) · [Masked reward proposal](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/stage2_reward_design_masked_teacher.md) · [Terminal reward wrapper](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_surrogate_env_wrapper.py) |
+| [bilevel](../light/bilevel.svg) · [dark](../dark/bilevel.svg) | Adapter design with measured export counts · 设计示意与实际导出计数 | [Adapter specification](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/lded_fea_teacher_pipeline.md) · [Export composition](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/fea_teacher_pool_lded_32track/fea_teacher_pool_summary.txt) |
+| [teacher](../light/teacher.svg) · [dark](../dark/teacher.svg) | Illustrative three-track assignment · 三轨事件映射示意 | [Native case generator](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/generate_probe60_from_sanity_base_nogui.py) · [ODB validation record](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_08_variable_n_probe60_odb_teacher_validation/RUN_08_VARIABLE_N_PROBE60_ODB_TEACHER_VALIDATION_REPORT.md) |
+| [algorithms](../light/algorithms.svg) · [dark](../dark/algorithms.svg) | Implementation comparison · 已有实现对照 | [Heuristic probe](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/src/experiments/run_06b_variable_n_graph_pointer_policy_probe_training.py) · [Run26 training code](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/run_26_gnn_graph_pointer_policy_candidate_generation.py) · [Permutation environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_scan_order_env.py) · [Terminal reward wrapper](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_surrogate_env_wrapper.py) |

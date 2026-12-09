@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 281" role="img" aria-labelledby="title desc">
+<title id="title">One choice visits a stripe</title><desc id="desc">Schematic of target, visited and heat channels and an action mask. Drawn cells illustrate the encoding only.</desc>
+<rect width="760" height="281" rx="12" fill="#202929"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="40" fill="#e6ebe1" font-size="25" font-weight="650">One choice visits a stripe</text>
+<path d="M28 57 L732 57" fill="none" stroke="#414f4e" stroke-width="2" stroke-linecap="round"/>
+<text x="28" y="89" fill="#e6ebe1" font-size="16" font-weight="650">Target</text>
+<rect x="28" y="104" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="47" y="104" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="66" y="104" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="85" y="104" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="104" y="104" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="28" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="47" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="66" y="123" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="85" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="104" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="28" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="47" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="66" y="142" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="85" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="104" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="28" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="47" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="66" y="161" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="85" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="104" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<text x="179" y="89" fill="#e6ebe1" font-size="16" font-weight="650">Visited</text>
+<rect x="179" y="104" width="16" height="16" rx="2" fill="#91cbb9"/>
+<rect x="198" y="104" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="217" y="104" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="236" y="104" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="255" y="104" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="179" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="198" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="217" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="236" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="255" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="179" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="198" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="217" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="236" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="255" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="179" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="198" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="217" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="236" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="255" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<text x="330" y="89" fill="#e6ebe1" font-size="16" font-weight="650">Heat memory</text>
+<rect x="330" y="104" width="16" height="16" rx="2" fill="#e9ac8b"/>
+<rect x="349" y="104" width="16" height="16" rx="2" fill="#a6bbd8"/>
+<rect x="368" y="104" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="387" y="104" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="406" y="104" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="330" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="349" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="368" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="387" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="406" y="123" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="330" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="349" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="368" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="387" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="406" y="142" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="330" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="349" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="368" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="387" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<rect x="406" y="161" width="16" height="16" rx="2" fill="#414f4e"/>
+<path d="M462 84 L462 199" fill="none" stroke="#414f4e" stroke-width="2" stroke-linecap="round"/>
+<text x="487" y="100" fill="#e6ebe1" font-size="19" font-weight="650">Legal choices</text>
+<text x="487" y="131" fill="#e6ebe1" font-size="17" font-weight="400">In mask • unvisited</text>
+<text x="487" y="161" fill="#91cbb9" font-size="17" font-weight="650">Choose one stripe</text>
+<text x="487" y="190" fill="#e6ebe1" font-size="16" font-weight="400">Update its cells in order</text>
+<path d="M28 215 L732 215" fill="none" stroke="#414f4e" stroke-width="2" stroke-linecap="round"/>
+<text x="28" y="246" fill="#c0ccc9" font-size="16" font-weight="400">Schematic   /   Three image planes in the 64 × 64 environment</text>
+</g></svg>

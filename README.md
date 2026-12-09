@@ -1,14 +1,14 @@
 # RL-LAM-ScanOpt
 
-**From Scan-Order Optimisation to Agentic Scientific Discovery in Laser Additive Manufacturing**
+**From learning which track to visit next to explaining the shape left by a scan**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Research and evidence index](docs/RESEARCH_INDEX.md) · [Reproduce the numerical results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/REPRODUCIBILITY.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Research index](docs/RESEARCH_INDEX.md) · [Methods and source register](docs/METHOD_LINEAGE.md)
 
-Two scans can visit exactly the same tracks and leave different permanent shapes. On one 40-track model, reversing the order changed the cooled plate’s signed bow from +147.810 to +12.039 µm. Reflecting the tracks across the plate preserved each of those values to the reported precision. Which part of the material’s history survives in its final shape? [Paired FEA observations](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run006/independent_final_engineering_metrics.csv)
+A laser visits the same set of tracks once each. A controller can learn to cover them all. Can it also choose a sequence that leaves the cooled workpiece flat? This project began with that engineering question. At first the controller saw a small thermal-memory map and received a reward after every action. When legal, high-scoring paths still concentrated heat, the team had to investigate the evaluator as carefully as the policy.
 
-The project began by searching for permutations with small residual displacement. The strongest evidence for a mechanism emerged later, when the simulations retained signed plastic strain at integration points and the study changed only one or two pairs of scan events at a time. Across 28 related perturbations a projection of the **computed final axial plastic strain**, referenced to the known baseline of each background, tracked the direction of the bow change in 28/28 cases. Its mean absolute error was 3.3598 µm. Physical validation remains open. [Case-by-case evidence](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv)
+The work therefore has two connected questions. **Which permutations merit an expensive solve?** Engineering rules, learned scorers and policies proposed answers, first at fixed N and then across four native track counts. **What remains of a permutation in the material after cooling?** Failed material-activation runs and sensitivity to time increments narrowed the models in which that question could be examined. Controlled reversals, reflections and local swaps finally connected the computed axial plastic-strain field to signed bow. Physical validation is still open.
 
-[Research question](#question) · [Stages 1–5](#evolution) · [Optimisation and RL](#search) · [FEA and reliability](#fea) · [Mechanism discoveries](#discoveries) · [Equations and errors](#model) · [History dependence](#history) · [Engineering trade-offs](#trade) · [AgentHub and runs](#agents) · [Data and reproduction](#evidence) · [Branches and citation](#navigation) · [Physical validation](#experiments)
+[Question](#question) · [History](#evolution) · [RL environment](#environment) · [Reward diagnostics](#reward) · [Two-level search](#bilevel) · [Building teacher labels](#teacher) · [Fixed N](#search) · [Variable N and PPO](#learning) · [Model reliability](#fea) · [Mechanisms](#discoveries) · [Equations and residuals](#model) · [History dependence](#history) · [Engineering metrics](#trade) · [AgentHub](#agents) · [Contributions and reproduction](#contributions) · [Data](#evidence) · [Citation](#navigation) · [Experiments](#experiments)
 
 <a name="question"></a>
 
@@ -35,6 +35,8 @@ $$
 
 ## Research evolution across five stages
 
+The first study changed the policy while keeping its environment cheap. The next changed the evaluator while keeping track geometry fixed. Variable-N tests then changed the geometry too. Each transition changed what counted as evidence. An episode, a teacher job, a comparison at matched N and a controlled field perturbation are four different units in this history.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/research-evolution.svg">
   <img src="assets/research-portal/light/research-evolution.svg" alt="Two parallel histories, from a thermal proxy to a field-based mechanism study, and from conventional search to hypothesis review with human-authorised solves.">
@@ -48,9 +50,92 @@ $$
 | [4 · Physical modelling](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | Can deposition and activation replace prescribed heating in existing material? The full activation sequence failed. Support and numerical controls became questions in their own right. | Single-drop trials, four controlled solver interventions and an independent paired boundary-condition study. |
 | [5 · Scientific discovery](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | Reversal, reflection and local perturbations linked signed plastic fields to shape. Double swaps exposed the history hidden by a near-additive final response. | Historical evidence, frozen hypotheses, staged release of outcomes and independent CAE/ODB review; physical experiments remain ahead. |
 
+<a name="environment"></a>
+
+## The first RL problem: choosing a useful unit of action
+
+The original plan proposed a constrained deposition domain, a cheap stress-risk proxy and comparisons with raster, random and greedy policies. Reinforcement learning was attractive because choosing one location changes the state in which the next decision is made. The implementation made that idea observable. A TWI-shaped target was downsampled to a 64 × 64 grid. The policy received three image channels: target, visited material and clipped, normalised heat. Two identical sets of visited cells can carry different heat maps. [Original project plan](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/PROJECT_PLAN.md) · [Prototype work log](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/WORK_SUMMARY.md) · [Stripe environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/env_scan.py)
+
+The earliest cell-by-cell formulation gave the agent control at a finer scale than the intended scan operation. The stripe environment grouped contiguous target cells along a vertical line. One discrete action chose an unvisited stripe. Its cells were processed in deterministic order, depositing a Gaussian heat footprint at each cell, mixing with a zero-padded 3 × 3 neighbourhood and retaining a fraction of the heat. One scalar reward followed the whole stripe. The thermal update used a mixing coefficient of 0.08 and retention of 0.96. Its values describe computational memory in grid units. They carry no calibration to degrees, strain or stress. [Stripe environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/env_scan.py) · [Thermal update](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/core/thermal.py)
+
+The action mask exposes only admissible, unvisited stripes. Completing coverage or exhausting valid stripes ends the episode. Five invalid choices also end it, and the default step limit is twice the stripe count. The training entry uses MaskablePPO with a convolutional image policy. The training report records 1,792 episodes and full coverage in the reported evaluation. Proxy peak was 0.555 for raster, 0.292 for random, 0.326 for cool-first greedy and 0.512 for PPO. This made full coverage an inadequate test of a thermal planning policy. [Training entry](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/train_maskable_ppo.py) · [Comparison and training snapshot](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/environment.svg">
+  <img src="assets/research-methods/light/environment.svg" alt="Illustrated target, visited and thermal channels beside the stripe legality rule. The grid is schematic.">
+</picture>
+
+<a name="reward"></a>
+
+## What the reward actually taught the early policy
+
+The stripe evaluation snapshot belongs to an earlier revision of the reward. At that commit the environment rewarded cumulative coverage ratio (coefficient 1.0), subtracted whole-map heat variance (0.5) and maximum heat (0.1), and added reciprocal bonuses for small local temperature differences (0.25) and limited hotspot clustering (0.2). An invalid choice had a default penalty of 100. The later reward ledger below paid once for newly covered material in a legal action and exposed separate reheat and travel terms. Reading the two revisions in order explains why the training snapshot and the diagnostic breakdown cannot be assigned the same reward equation. [Stripe snapshot reward](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/79a2dc270d9b7339ece29355239d89b350959b81/rl/env_scan.py) · [First itemised reward implementation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/080550238dee388647cc734369ad087e085cf309/core/reward.py)
+
+The Stage A reward implementation separates progress from thermal and travel costs. The default terms below apply to the stripe environment. An invalid action takes the invalid branch with a penalty of 5. The support-risk slot contributes zero in this implementation. The reward log retains the terms so the objective can be audited independently of the total return. [Reward implementation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/core/reward.py) · [Per-term observations](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_terms_contribution_summary.csv)
+
+| Term | Default contribution | Quantity sampled on a legal action |
+|---|---:|---|
+| Coverage / completion | +1 / +8 | Newly covered cells exist in this action / full cover at the end |
+| Peak / variance | −0.8 / −1.0 | Post-action maximum and variance over the target heat map |
+| Local reheat | −1.2 | Mean pre-action heat in a masked local window at the representative cell |
+| Travel | −0.3 | Distance between successive action centres divided by grid diagonal |
+
+Over 20 masked-random rollouts (seeds 100–119), coverage and completion accounted for 68.7% of absolute reward, thermal penalties 25.1% and travel 6.2%. A stripe averaged 15.89 cells (range 4–24). Adding an isolated stripe raised the peak by about 0.4803 with a standard deviation of only 0.0001 across the tested choices. Early-window adjacency was 0.944 for PPO, 0.059 for random and 0.000 for the distance-aware rule. The policy had learned a repeatable local ordering while the peak term provided little discrimination between isolated actions. [Reward audit](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_signal_summary.txt) · [Single-stripe test](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_stripe_action_impact_summary.txt) · [Clustering test](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_policy_clustering_summary.txt)
+
+Reweighting local reheat to 1.44 and travel to 0.45 enlarged the distance-aware versus random return gap from 75.743 to 102.647 in calibration. An action experiment split stripes into six parts or exposed a stripe, start and length choice. In the six-part PPO smoke run full coverage and zero invalid moves coexisted with a reported +0.6% total-reward improvement over random, below the recorded target. A better separation of rules under the revised score had yet to establish a better workpiece. [Weight calibration](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/reward_calibration_interpretation.txt) · [Segment test](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/variable_segment_diagnostics_summary.txt) · [Six-part policy evaluation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/ppo_smoke_segment6_verdict.txt)
+
+In the directional-primitive test, the mean number of affected cells fell from 2.67 to 1.91, but the thermal share was 0.227 versus 0.261 for fixed-six segments. Localising the action had made the geometric move smaller without recovering the intended reward signal. [Directional-action comparison](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/directional_primitive_action_verdict.txt)
+
+The next diagnostic asked whether a selector could distinguish candidate next moves before more training. The April 22 record describes three state planes, four candidate previews and four score planes (11 channels). The preview score minimum agreed with the globally coolest selector in 0.525 of comparisons and the mean score margin 0.0292, with the tenth percentile at zero. Completing each candidate prefix by rollout gave a median best–second gap of 0.214 and cross-restart pairwise consistency of 0.556. Median gaps shrank from 0.751 early to 0.215 in the middle and 0.036 late. The team paused selector training. These statistics survive in the contemporary report. The per-candidate ranking exports and full preview implementation could not be independently recovered in this review. [April 22 diagnostic record](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/TODAY_SUMMARY_2026-04-22.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/reward.svg">
+  <img src="assets/research-methods/light/reward.svg" alt="20 random masked rollouts: 68.7% progress, 25.1% thermal and 6.2% travel in absolute reward. The later terminal reward is identified separately.">
+</picture>
+
+<a name="bilevel"></a>
+
+## A two-level search budget and a proposed teacher reward
+
+The proxy could afford thousands of transitions, while a thermo-mechanical solve had to follow heating and cooling through an entire sequence. The LDED adapter made their interface a complete permutation plus geometry and process metadata. Its N32 export described a 100 × 40 mm working plane, a 96 × 36 mm footprint, 3 mm track pitch and 36 mm tracks. At nominal 10 mm/s a traversal takes 3.6 s. These exchange-file settings belong to this adapter. The N40 teacher below has a different geometry and schedule. [Adapter specification](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/lded_fea_teacher_pipeline.md)
+
+The first 46-entry export reserved budget for 7 engineering anchors, 10 proxy-best, 5 proxy-worst, 8 ambiguous, 8 diverse-random and 8 locally perturbed orders. Peak proxy heat was 1.0 and final variance about 0.054540 across this export. Anchors and ambiguous pairs made it possible to discover where the cheap ranking failed. Exporting an order reserved a comparison; solver completion and extraction later determined whether it had a label. The outer loop returned physical measurements to calibrate a screening model for the next batch. [Export composition](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/fea_teacher_pool_lded_32track/fea_teacher_pool_summary.txt) · [Adapter specification](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/lded_fea_teacher_pipeline.md)
+
+A subsequent masked-teacher **design document** proposed dense travel and recent-track thermal penalties during an episode, followed by a terminal score relative to a baseline evaluated on the same mask. It proposed normalized U3, plastic area above PEEQ 0.002, residual Mises and preheat variance. Reusing a baseline requires matching the active domain and solver configuration. U3 is the component named in that proposal. The later two-dimensional production labels use U2, and the implemented Stage 3 PPO environment has zero reward on legal intermediate steps. [Masked reward proposal](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/stage2_reward_design_masked_teacher.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/bilevel.svg">
+  <img src="assets/research-methods/light/bilevel.svg" alt="Inner permutation screening and sparse teacher evaluation, with the six strata in the first 46-entry export.">
+</picture>
+
+<a name="teacher"></a>
+
+## How a permutation became an Abaqus teacher label
+
+Four pieces had to agree: case identity, model, load history and metric definition. In the native variable-N series each track count started from its own sanity CAE and journal. The generator validated the order against the available regions and assigned the physical track named by the permutation to the heating event at that time. The geometry changed with N. The 12-, 16-, 24- and 40-track strips measured 28, 36, 52 and 84 mm along their length, all 3 mm deep. They had respectively 336, 432, 624 and 1,008 CPE4T elements. An order transferred to a different N therefore faces a different teacher. [Native case generator](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/generate_probe60_from_sanity_base_nogui.py) · [Model and supports](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
+
+For the documented N40 pilot/RES0 case, a pre-partitioned SS316L plane-strain strip carried temperature-dependent material properties. The input prescribed heat in the selected volume for 0.2 s, cooled between tracks for 3.4 s and ended with 1,200 s cooling. The supports and thermal boundary act during the full schedule. Keep the emitted input, support sets and job identity with the order. Check the completion record and expected final cooling output before reading the ODB. Extract nodal U2 and stress/plasticity outputs at the specified locations and frame, retain their field units and save the raw metrics separately from any ranking score. The detailed model section gives the actual supports, mesh, fields and reliability checks for this configuration. [ODB validation record](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_08_variable_n_probe60_odb_teacher_validation/RUN_08_VARIABLE_N_PROBE60_ODB_TEACHER_VALIDATION_REPORT.md) · [Model and supports](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md) · [Model and reliability](#fea)
+
+A production N32 multilag job shows the acceptance rule in practice. It finished all 32 scan steps and failed at the start of final cooling. Restart output had been disabled, so the run could supply neither a restart from the last scan nor the requested cooled displacement label. A revised deck introduced a 10 s cooling transition. Its production note records a passed data check and a formal start. A completed final frame would still be required to rank that revision. [Original job and restart notes](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/eca63f11c88a533d61e50b40e8da400d90fe5e40/docs/abaqus_teacher_production_run_notes.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/teacher.svg">
+  <img src="assets/research-methods/light/teacher.svg" alt="Schematic track-to-event map for permutation (2,0,1), followed by solver completion, final-frame identity and field extraction.">
+</picture>
+
 <a name="search"></a>
 
-## Fixed-N search, variable-N optimisation and reinforcement learning
+## Fixed N: learning which physical outcome to rank
+
+### How engineering rules became training and validation controls
+
+At fixed N32 a generator's output could always be compared with the same physical tracks in another order. Raster visits neighbours, odd–even interlaces two passes, center-out and edge-in exchange the order of central and boundary heating, and maximin picks a distant track. Method C scored the remaining legal moves by separation, recent hot neighbours and spatial dispersion. The team sent comparisons against these rules to the teacher, including cases where a candidate and its control shared exactly the same active mask. The order obtained by filtering an existing permutation can differ from rerunning a rule on the remaining tracks. [Stage 2 freeze](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md) · [Frozen results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv)
+
+Changing the evaluator changed the apparent winner. Adding a preheat checkpoint to the final-field objective changed the best of the same 48 orders from mc_extra_001 to mc_extra_016. Method C supplied 10 of the first top ten and 9 of the revised top ten. In a learned search, a pairwise ranker compared completed orders, while step imitation learned a next move from an expert prefix. Once the policy supplied its own prefix, an early wrong move also changed its subsequent inputs. Run32's shortlist of 20 produced a surrogate-to-teacher score Spearman of only 0.0301. The team returned to the field definition before trusting another ranking. [Archived implementation and case provenance](docs/METHOD_LINEAGE.md) · [Stage 2 freeze](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md)
+
+In the archived Stage 2 Run44 implementation, mean-pooled GCN and GraphSAGE variants regressed teacher components using mean squared error. The pairwise GraphSAGE variant learned logits for the preferred member of a pair. This supplies a way to screen completed proposals. Next-move imitation and later PPO have different inputs and training targets. [Run21 and Run44 source identities](docs/METHOD_LINEAGE.md)
+
+Run59a identified a mixed displacement label. The old predicted-U score had Spearman −0.4121 against pure U2; retraining on corrected U2 gave 0.9286 in the historical validation. Those correlations describe two specific label audits. After further proposal and teacher evaluation, Run63's RLU2M_A28_V01 reached 47.092337 µm. The displacement, plasticity and tensile criteria used to interpret that result are given below. [Frozen results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Case and label lineage](docs/METHOD_LINEAGE.md)
 
 ### What the Stage 2 teacher actually ranked
 
@@ -72,7 +157,30 @@ Method C proposed legal next tracks using spatial separation and recent-neighbou
   <img src="assets/research-portal/light/fixed-n-comparison.svg" alt="Stage 2 observed final displacement ranges under the corrected N32 metric; odd–even is a strong engineering control and the compared families have unequal budgets.">
 </picture>
 
-### Native teachers, the legacy pool and the PPO addendum
+<a name="learning"></a>
+
+## Variable N: learning a score, imitating a choice and training a policy
+
+Moving beyond N32 changed both the input size and the physical labels. Probe60 allocated 15 teacher orders to each of four native N values. A supervised surrogate consumed a complete order, N and sequence descriptors such as jump distances. Its target was derived from measured labels. Leave-one-N-out fits tested ranking on a track count omitted from fitting; top-k overlap tested whether the shortlist recovered the head of that finite evaluation pool. These measure different things. The active-learning loop then split each teacher budget across high predicted quality, disagreement, novel structures and calibration controls. New labels changed the next model and the searchable pool. [Probe60 validation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_11_variable_n_surrogate_reward_model_validation/RUN_11_VARIABLE_N_SURROGATE_REWARD_MODEL_VALIDATION_REPORT.md) · [Teacher-budget design](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_23_combined108_active_learning_coverage_calibration_design/RUN_23_COMBINED108_ACTIVE_LEARNING_COVERAGE_CALIBRATION_DESIGN_REPORT.md)
+
+The Run06b “graph pointer” probe used heuristic selection and recorded training_performed=false. Run26 actually trained two different models on combined108. Its GNN encoded each track with nine node features including position and visit time, passed messages along the spatial line for three layers, mean-pooled the nodes and appended ten global order features to regress a scalar reward with Adam and smooth L1 loss. Its leave-one-N-out macro Spearman was 0.8165, with mean top-five overlap 2.0. On combined172, Run29 reported 0.8451 for ExtraTrees and 0.7445 for the GNN under that comparison. Graph structure helped represent the order but did not guarantee better screening. [Heuristic probe](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/src/experiments/run_06b_variable_n_graph_pointer_policy_probe_training.py) · [Run26 training code](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/run_26_gnn_graph_pointer_policy_candidate_generation.py) · [Run29 comparison](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_29_combined172_surrogate_gnn_hybrid_policy_update_and_candidate_generation/RUN_29_COMBINED172_SURROGATE_GNN_HYBRID_POLICY_UPDATE_AND_CANDIDATE_GENERATION_REPORT.md)
+
+The Run26 pointer instead scored each possible next track from ten candidate features and the current prefix using a shared MLP. Visited nodes were masked. During 30 epochs of behavioural cloning, the observed prefix was supplied by the recorded order, and cross-entropy for the next recorded choice was weighted by 0.25 + 1.75 × the order reward. At generation time the model consumed its own choices. The 64 teacher cases in Run27 came from the earlier Run23/24 shortlist. A legal Run26 sample alone did not receive one of those labels. [Run26 training code](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/run_26_gnn_graph_pointer_policy_candidate_generation.py) · [Run27 teacher cohort](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3/runs/run_27_shortlist64_odb_teacher_validation/RUN_27_SHORTLIST64_ODB_TEACHER_VALIDATION_REPORT.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/research-methods/dark/algorithms.svg">
+  <img src="assets/research-methods/light/algorithms.svg" alt="Comparison of rule-based next-track choice, whole-order regression, prefix-conditioned imitation and terminal-reward policy training.">
+</picture>
+
+### What MaskablePPO received during training
+
+The v01 environment used a padded observation of 483 scalars: N, step and previous action (normalised), 40 visited flags, 40 legal flags and ten features per track for 40 slots. An action names the next track. The mask prevents repeats and padding choices. An explicitly illegal action terminates with −100. A legal incomplete permutation returns **zero**. At completion a supervised regressor scores the whole sequence and the wrapper applies its configured clipping. Training therefore used many cheap episodes between expensive batches of independently evaluated permutations. [Permutation environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_scan_order_env.py) · [Terminal reward wrapper](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_surrogate_env_wrapper.py)
+
+For v01, each teacher metric was mapped to a within-N score, larger for better ranks. The target called reward_lex_u2_peeq_surfacet was the sum of the U2 score plus 0.1 times the PEEQ score and 0.01 times the tensile score. Smaller secondary terms can still change that scalar ordering. Validation by rank correlation selected a HistGradientBoostingRegressor. The training summary records 200,352 cumulative steps and 4,394 logged episodes. Their returns measure the fitted evaluator. A measured U2 requires a separate solver result. [v01 rank targets](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [Regressor selection](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/surrogate_reward_model/reports/surrogate_reward_model_selection_audit.json) · [Training receipt](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_training/reports/ppo_training_summary.json)
+
+v02 trained targeted fixed-N policies for N24 and N40. v03 separately constructed a lex-rank target with top-k bonuses and a gated reward from within-N percentiles. Its “guard” uses historical percentiles and penalties. A high score does not certify physical admissibility. The three 32-case batches were followed by 224 selected orders from existing policy rollouts; this final expansion reused checkpoints. Stage W ranked the measured cases by the actual ascending tuple (U2, PEEQ, SurfaceT). Thus an action mask, a training preference, an engineering threshold and a final sort each intervene at a different decision. [Fixed-N training](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/ppo_training_v02/v02_ppo_training_summary.json) · [v03 targets and gates](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/scripts/stageP_v03_prepare_teacher_dataset.py) · [Expansion selection](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_expansion_224_to_320/scripts/stageT_select_final_expansion_224_candidates.py) · [Stage W ranking](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py)
+
+### What the frozen comparison establishes
 
 Stage 3 rebuilt geometry, regions and heat steps separately for N12, N16, N24 and N40. The native teacher measured final full-model nodal U2 range and maximum PEEQ. Its SurfaceT is a stress proxy from available principal/component stresses over the field, reported after unit conversion; it has no explicit surface filter. Compare ranks within N and metric definition. The **332 legacy N32** records retain Stage 2 provenance and are separate from both pools below.
 
@@ -86,7 +194,7 @@ Stage 3 rebuilt geometry, regions and heat steps separately for N12, N16, N24 an
 
 Run78 froze the native **combined552**. The later teacher-evaluated PPO addendum supplied 320 rows. Their 872 evaluations represent **862 distinct (N, order) pairs**. Active learning alternated N-specific surrogate ranking, candidate diversification, small teacher batches and retraining. In an early 60-case probe, ExtraTrees with family and handcrafted features for the composite target_reward_mean_all gave a leave-one-N-out macro Spearman of 0.76786 and mean top-five overlap of 3.75. Later calibration on these N values changed what could legitimately be called held out. [Probe60 validation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_11_variable_n_surrogate_reward_model_validation/best_surrogate_configurations.csv) · [Native freeze](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_native_combined552_teacher_dataset.csv) · [Joined table with pool identity](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_final_pool_320_evidence_freeze/frozen_tables/FROZEN_combined552_plus_PPO_final_pool_320_analysis_dataset.csv)
 
-Track graphs encode spatial relations; a graph pointer selects an unvisited node, and action masking maintains a legal permutation. Early pointer-labelled probes included heuristic policies. MaskablePPO later learned a surrogate reward with weighted U2, PEEQ and tensile terms. Final comparisons used actual teacher labels, including lexicographic ranking. PPO completed the policy-to-teacher chain and set **zero new per-N U2 records** against mature surrogate-assisted search. The bootstrap reference resampled the existing teacher library within N at matched budgets. It measures standing within that library. N32 inference and N64 policy lift remain exploratory outside the native freeze. [Addendum and ranking protocol](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3_ppo_final_pool_320_evidence_freeze/PPO_FINAL_POOL_320_EVIDENCE_FREEZE_REPORT.md)
+PPO completed the policy-to-teacher chain and set **zero new per-N U2 records** against mature surrogate-assisted search. The bootstrap reference resampled the existing teacher library within N at matched budgets. It measures standing within that library. N32 inference and N64 policy lift remain exploratory outside the native freeze. [Addendum and ranking protocol](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3_ppo_final_pool_320_evidence_freeze/PPO_FINAL_POOL_320_EVIDENCE_FREEZE_REPORT.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/research-portal/dark/variable-n-pools.svg">
@@ -95,7 +203,9 @@ Track graphs encode spatial relations; a graph pointer selects an unvisited node
 
 <a name="fea"></a>
 
-## Finite-element modelling and numerical reliability
+## Could the teacher represent deposition itself?
+
+An optimiser can search only the physics encoded in its teacher. The successful search models heated pre-existing partitions. Building a deposit changes which elements exist, which surfaces exchange heat and how new material is restrained. This raised a separate verification question before any additional candidate ranking could be interpreted.
 
 Stage 4 attempted to add material through ModelChange: preheat the substrate, reactivate drop elements, coheat and cool. A single-drop calculation completed. Scaling to 32 drops introduced evolving free surfaces, constraints and distortion. Four controlled interventions show where each full-sequence attempt stopped.
 
@@ -135,6 +245,8 @@ Temperature-dependent conductivity, density, elastic modulus, expansion, yield a
 <a name="discoveries"></a>
 
 ## Scientific discoveries: what survives a change of scan history?
+
+A favourable displacement rank reported how far the part moved, but carried no sign of curvature and identified no strain component. The earlier search had also shown that revising a scalar label could reverse a ranking. The mechanism study returned to saved nodal and integration-point fields. Its controls asked which features survived reversing time, reflecting space or changing just one local pair.
 
 ### From historical shapes to controlled permutations
 
@@ -403,6 +515,14 @@ A question became a hypothesis, a matched comparison and a frozen scoring protoc
 | [Run010](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/runs/Run010/README.md) | Reused the histories for four-case interactions; examined 42 regions and 81 saved simulation endpoints. |
 
 The 1 November workflow retrospective and the 11 November scientific handoff are subsequent documentation. The released scientific run series ends at Run010. [Research history](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/RESEARCH_HISTORY.md)
+
+<a name="contributions"></a>
+
+## What can be reproduced across the project
+
+To revisit the original learning problem, start with the stripe environment, run history and the per-term reward ledger. Compare two policies on the same mask and proxy settings. For a fixed-N engineering claim, follow the case ID into the corrected displacement table and retain the ROI, units and competing baseline. For a variable-N policy claim, join the order and N to its native or PPO pool, use the final teacher metrics and count repeated permutations explicitly. This sequence of checks separates a legal path, a high predicted return and a measured low-distortion case. [Comparison and training snapshot](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md) · [Per-term observations](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_terms_contribution_summary.csv) · [Frozen results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Stage W ranking](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py)
+
+For the mechanism study, start with one baseline and one perturbed order in the same N40 background. Follow their frozen protocol, final fields, integration weights and bottom-edge observations into the case residual. Run010 then reuses four related paths per quartet to ask how two local changes interact over common saved endpoints. For a paper, these yield distinct materials: a methods account of how candidate orders acquired physical labels, a results account of measured optimisation and its failures, and a field-based explanation whose external validity still requires specimens and different process conditions. [Stage 5 reproduction](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/REPRODUCIBILITY.md) · [Methods and evidence boundaries](docs/METHOD_LINEAGE.md)
 
 <a name="evidence"></a>
 

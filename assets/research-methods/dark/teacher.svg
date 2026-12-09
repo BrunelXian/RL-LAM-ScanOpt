@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326" role="img" aria-labelledby="title desc">
+<title id="title">From one permutation to a measured label</title><desc id="desc">Three-track schematic of track-to-event assignment. Downstream checks identify the solved configuration and final field.</desc>
+<rect width="760" height="326" rx="12" fill="#202929"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="40" fill="#e6ebe1" font-size="25" font-weight="650">From one permutation to a measured label</text>
+<path d="M28 57 L732 57" fill="none" stroke="#414f4e" stroke-width="2" stroke-linecap="round"/>
+<text x="28" y="92" fill="#e6ebe1" font-size="16" font-weight="650">Physical region</text>
+<text x="214" y="92" fill="#e6ebe1" font-size="16" font-weight="650">Heating events in time  →</text>
+<text x="28" y="130" fill="#e6ebe1" font-size="16" font-weight="400">Track 0</text>
+<rect x="214" y="115" width="97" height="21" rx="2" fill="#414f4e"/>
+<rect x="325" y="115" width="97" height="21" rx="2" fill="#e9ac8b"/>
+<rect x="436" y="115" width="97" height="21" rx="2" fill="#414f4e"/>
+<text x="28" y="167" fill="#e6ebe1" font-size="16" font-weight="400">Track 1</text>
+<rect x="214" y="152" width="97" height="21" rx="2" fill="#414f4e"/>
+<rect x="325" y="152" width="97" height="21" rx="2" fill="#414f4e"/>
+<rect x="436" y="152" width="97" height="21" rx="2" fill="#e9ac8b"/>
+<text x="28" y="204" fill="#e6ebe1" font-size="16" font-weight="400">Track 2</text>
+<rect x="214" y="189" width="97" height="21" rx="2" fill="#e9ac8b"/>
+<rect x="325" y="189" width="97" height="21" rx="2" fill="#414f4e"/>
+<rect x="436" y="189" width="97" height="21" rx="2" fill="#414f4e"/>
+<text x="553" y="143" fill="#e6ebe1" font-size="16" font-weight="400">Example order</text>
+<text x="553" y="180" fill="#91cbb9" font-size="24" font-weight="650">(2, 0, 1)</text>
+<path d="M28 231 L732 231" fill="none" stroke="#414f4e" stroke-width="2" stroke-linecap="round"/>
+<text x="28" y="263" fill="#e6ebe1" font-size="18" font-weight="400">Check job completion → identify final cooling frame → extract raw fields</text>
+<text x="28" y="293" fill="#c0ccc9" font-size="15" font-weight="400">Schematic. Retain the support, region, units and extractor with the label.</text>
+</g></svg>

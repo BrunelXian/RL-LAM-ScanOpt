@@ -1,5 +1,7 @@
 # Research and evidence index · 全项目证据索引
 
+[Method and label lineage · 方法与标签沿革](METHOD_LINEAGE.md) · [Documentation change map · 叙事修订对照](NARRATIVE_CHANGE_MAP.md) · [Early-method figure sources · 前期方法图源](../assets/research-methods/source/README.md)
+
 Use a branch for navigation and a commit-pinned file for a reproducible citation. Units, sampling positions, evaluation cohorts and the distinction between published fields and private solver outputs are specified at each entry. 对照不同研究阶段时，请同时记录工况、样本池、单位、空间采样位置和冻结提交。
 
 | Scientific question / 研究问题 | Pinned evidence / 固定证据 | Scope / 核验范围 |

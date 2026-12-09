@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" role="img" aria-labelledby="title desc">
+<title id="title">Which orders earn a teacher evaluation?</title><desc id="desc">The LDED adapter exported 46 orders stratified by selection reason. A solver result is required before feedback.</desc>
+<rect width="760" height="312" rx="12" fill="#f7f5ed"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="40" fill="#253536" font-size="25" font-weight="650">Which orders earn a teacher evaluation?</text>
+<path d="M28 57 L732 57" fill="none" stroke="#d4d8cb" stroke-width="2" stroke-linecap="round"/>
+<text x="28" y="94" fill="#356961" font-size="20" font-weight="650">Cheap inner loop</text>
+<text x="28" y="124" fill="#253536" font-size="16" font-weight="400">Generate legal permutations</text>
+<text x="28" y="149" fill="#253536" font-size="16" font-weight="400">Screen for quality and diversity</text>
+<path d="M298 122 L366 122" fill="none" stroke="#356961" stroke-width="2" stroke-linecap="round"/>
+<path d="M354 114 L366 122" fill="none" stroke="#356961" stroke-width="2" stroke-linecap="round"/>
+<text x="387" y="94" fill="#356961" font-size="20" font-weight="650">Sparse outer loop</text>
+<text x="387" y="124" fill="#253536" font-size="16" font-weight="400">Same-mask baseline + candidate</text>
+<text x="387" y="149" fill="#253536" font-size="16" font-weight="400">Inputs → solve → ODB metric vector</text>
+<path d="M28 174 L732 174" fill="none" stroke="#d4d8cb" stroke-width="2" stroke-linecap="round"/>
+<text x="28" y="207" fill="#253536" font-size="18" font-weight="650">First adapter export  /  46 permutations</text>
+<text x="28" y="239" fill="#253536" font-size="16" font-weight="400">7 anchors   ·   10 high   ·   5 low   ·   8 ambiguous   ·   8 diverse   ·   8 perturbed</text>
+<text x="28" y="282" fill="#516365" font-size="16" font-weight="400">Return measured labels to the next screening round.</text>
+</g></svg>
