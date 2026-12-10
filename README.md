@@ -1,8 +1,28 @@
+<div align="center">
+
 # RL-LAM-ScanOpt
 
-**Scan-Order Optimisation in Laser Additive Manufacturing: From Reinforcement Learning to Field-Level Mechanisms of Cooled Distortion**
+**Reinforcement Learning, Two-Level FEA Optimisation & Agent-Led Scientific Discovery for Laser Additive Manufacturing**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Research index](docs/RESEARCH_INDEX.md) · [Methods and source register](docs/METHOD_LINEAGE.md)
+*From reinforcement learning and a two-level FEA teacher architecture to agent-led discovery of the quantitative link between directional plastic strain and cooled bow.*
+
+**English** · [简体中文](README.zh-CN.md)
+
+[![Stages — 1 to 5](https://img.shields.io/badge/Stages-1%20to%205-237468)](#evolution)
+[![Architecture — Two-Level FEA Teacher](https://img.shields.io/badge/Architecture-Two--Level%20FEA%20Teacher-386597)](#bilevel)
+[![Methods — RL · Surrogate · GNN](https://img.shields.io/badge/Methods-RL%20%C2%B7%20Surrogate%20%C2%B7%20GNN-70599C)](#learning)
+[![Discovery — Agent-Led · AgentHub](https://img.shields.io/badge/Discovery-Agent--Led%20%C2%B7%20AgentHub-286E86)](#agents)
+<br>
+[![Execution — AbqJobPilot](https://img.shields.io/badge/Execution-AbqJobPilot-97562F)](https://github.com/BrunelXian/AbqJobPilot)
+[![Evolved Framework — VeriCAE](https://img.shields.io/badge/Evolved%20Framework-VeriCAE-365E94)](https://github.com/BrunelXian/VeriCAE)
+[![Solver — Abaqus 2024](https://img.shields.io/badge/Solver-Abaqus%202024-75612A)](#fea)
+[![Evidence — 24 Claims · 94 CSVs](https://img.shields.io/badge/Evidence-24%20Claims%20%C2%B7%2094%20CSVs-96536E)](#evidence)
+
+[Key findings](#findings) · [Research index](docs/RESEARCH_INDEX.md) · [Methods and source register](docs/METHOD_LINEAGE.md) · [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) · [VeriCAE](https://github.com/BrunelXian/VeriCAE)
+
+</div>
+
+<br>
 
 In laser additive manufacturing (LAM), holding geometry, material, and total energy input constant still leaves a powerful degree of freedom: the order in which the laser visits each track. Changing that order alone can reshape both residual stress and cooled distortion. **RL-LAM-ScanOpt** documents a five-stage research programme that starts with an RL scan-planning environment, introduces a two-level Abaqus FEA teacher architecture, scales across variable track counts and learned generators, probes the numerical limits of physical modelling, and—through multi-agent collaboration—links scan history quantitatively to cooled bow via the directional plastic-strain field.
 
@@ -12,29 +32,53 @@ In laser additive manufacturing (LAM), holding geometry, material, and total ene
 
 ### Part I · Engineering Intelligence
 
-#### 1. Let reinforcement learning explore; let finite elements decide what works
+#### 1. Let reinforcement learning explore; let finite elements decide
+
+<p align="center">
+  <a href="assets/research-contributions/final/en/figure-01-fea-teacher/figure.svg"><img src="assets/research-contributions/final/en/figure-01-fea-teacher/figure.svg" width="840" alt="Two-level FEA teacher architecture: reinforcement learning policies and heuristics propose scan orders, a surrogate teacher ranks candidates cheaply, and Abaqus evaluates selected batches through final cooling to feed displacement, plastic-strain, and residual tensile-stress labels back into the next round."></a>
+</p>
 
 A thermo-mechanical finite element analysis (FEA) must integrate every heating pass through final cooling, making it far too costly to run inside each step of an RL training loop. The project resolves this tension with a two-level FEA teacher architecture: an inner loop of policies, engineering heuristics, and surrogates screens candidates rapidly across the factorial search space, while an outer loop sends only high-value batches to Abaqus for full cooled displacement, plastic-strain, and tensile-stress labels. In the variable-N phase, within-N teacher rankings also trained a surrogate reward model so PPO received physics-grounded terminal feedback on complete sequences. This division of labour carried the workflow from fixed 32-track plates to native 12-, 16-, 24-, and 40-track models. [Teacher-derived reward targets](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [How the two levels interact](#bilevel)
 
-#### 2. High-performing scan orders do not always match engineering intuition
+#### 2. High-performing process strategies do not always match engineers’ first intuition
+
+<p align="center">
+  <a href="assets/research-contributions/final/en/figure-02-process-strategy/figure.svg"><img src="assets/research-contributions/final/en/figure-02-process-strategy/figure.svg" width="840" alt="N32 process strategy comparison: the best learning-assisted candidate keeps odd–even grouping while doubling back within odd tracks, achieving a 47.09 µm cooled reference-region vertical displacement range compared with 99.72 µm for odd–even interlacing."></a>
+</p>
 
 Hand-designed scan patterns tend to favour clean symmetry, yet learning-assisted search guided by FEA feedback uncovered effective sequences that are far less obvious. On the fixed N32 model, the best evaluated candidate, `RLU2M_A28_V01`, kept odd–even grouping globally but doubled back locally within a group (23 → 29 → 27 → 25 → 31). Solved to final cooling in Abaqus, it brought the vertical displacement range in the reference region down to **47.09 µm**—less than half the **99.72 µm** achieved by odd–even interlacing, the strongest measured engineering rule. As the best FEA results from 234 GNN/RL-family proposals and nine labelled engineering baselines respectively, these runs illustrate what data-driven candidate generation can uncover when paired with selective physical evaluation. [Fixed-N teacher comparison](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Archived N32 orders](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_combined552_plus_N32_teacher_dataset.csv)
 
-#### 3. When a local prediction holds but the final bow grows, the agent team asks a sharper question
+#### 3. Agent-led scientific discovery
+
+<p align="center">
+  <a href="assets/research-contributions/final/en/figure-03-agentic-discovery/figure.svg"><img src="assets/research-contributions/final/en/figure-03-agentic-discovery/figure.svg" width="840" alt="Agent-led scientific discovery workflow: the human researcher sets objectives, budgets, and solve authorisation while AgentHub roles propose hypotheses, run controlled comparisons, and independently check fields, turning the Run008 counterexample into Run009's test of terminal plastic-strain fields across four backgrounds."></a>
+</p>
 
 In Run008, three local track swaps each shifted the first altered scan event's strain projection negatively just as predicted—yet cooled bow magnitude grew in all three cases. That surprise showed AgentHub's real value as a research framework. With Mechanism framing hypotheses, CAE preparing controlled perturbations, ODB independently inspecting fields, and human researchers controlling scope, budgets, and solver authorisation, the team refused to patch the old explanation. Instead, they pivoted to a cleaner question: across four contrasting starting patterns, how accurately does the *final* plastic-strain field explain cooled bow? That pivot led directly to the core field-to-shape relation of Stage 5. [Observations that changed the investigation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md)
 
 ### Part II · LAM Scientific Findings
 
-#### 4. Flattening distortion and cutting residual tension do not have to be mutually exclusive
+#### 4. A scan order can reduce both distortion and residual tensile stress
+
+<p align="center">
+  <a href="assets/research-contributions/final/en/figure-04-distortion-stress/figure.svg"><img src="assets/research-contributions/final/en/figure-04-distortion-stress/figure.svg" width="840" alt="Joint reduction of distortion and residual tensile stress on the N40 raster baseline: swapping two track pairs yields G2_C12, lowering global U2 range from 1,446.41 to 1,283.15 µm and bottom-edge peak tensile S11 from 6.23 to 2.93 MPa."></a>
+</p>
 
 Because scan order sets the thermal and mechanical state each region carries when nearby heat arrives, reordering tracks can improve distortion and residual stress together. Starting from the N40 raster baseline, swapping just two track pairs (`G2_B0 → G2_C12`) cut the cooled global vertical displacement range from **1,446.41 to 1,283.15 µm** while lowering the bottom-edge peak axial tensile stress (S11) from **6.23 to 2.93 MPa**. Across 28 controlled variants spanning four starting patterns, 10 improved all three metrics simultaneously relative to their own baseline—global U2 range, bottom-edge peak tension, and bottom-edge tensile-stress integral—highlighting real multi-objective headroom in scan planning. [Matched engineering results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all32_engineering_tradeoffs.csv)
 
-#### 5. A two-scale design hypothesis: disperse heat globally, tune continuity locally
+#### 5. Disperse heat input globally; tune scan continuity locally
+
+<p align="center">
+  <a href="assets/research-contributions/final/en/figure-05-two-scale-principle/figure.svg"><img src="assets/research-contributions/final/en/figure-05-two-scale-principle/figure.svg" width="840" alt="Two-scale scan design schematic: rotating visits across regions at the whole-plate scale limits global heat build-up while tuning continuity among neighbouring tracks at the local scale; Method C beat raster on five of six matched masks."></a>
+</p>
 
 Conventional strategies pull toward simple extremes: raster builds heat along consecutive neighbours, random ordering leaves timing to chance, and pure longest-jump rules maximise separation alone. Across algorithm development and large-scale analysis, a two-scale design hypothesis took shape: **spread heat across the part at the macro scale to limit bulk thermal build-up, while tuning local continuity and grouping among neighbouring passes**. Method C, which balances spatial dispersion against recently heated neighbours, beat raster on five of six matched masks. Analysis of 1,228 archived simulations further partially supported an interaction between dispersion and grouping at some track counts. The same data also showed why larger jumps alone do not consistently yield lower distortion. [Two-scale hypothesis tests](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/hypothesis_decision_table.csv) · [Method C comparisons](#search)
 
-#### 6. Why does reversing scan order alone change the cooled bow by an order of magnitude?
+#### 6. Quantitatively reconstruct the final bow from plastic memory
+
+<p align="center">
+  <a href="assets/research-contributions/final/en/figure-06-plastic-memory-bow/figure.svg"><img src="assets/research-contributions/final/en/figure-06-plastic-memory-bow/figure.svg" width="840" alt="Quantitative reconstruction of cooled signed bow from terminal axial plastic strain PE11 via spatial weighting C11: reversing N40 scan order cuts bow from +147.81 to +12.04 µm, ΔC11 matches ΔBow sign in 28/28 perturbations with 3.36 µm MAE, and double swaps reveal spatio-temporal cancellation."></a>
+</p>
 
 In the N40 reference case, running the exact same scan sequence backwards in time drops cooled signed bow from **+147.81 µm to +12.04 µm**, whereas spatially mirroring the tracks preserves both values at the precision shown. The reversal comparison motivated a closer look at directional plastic strain. Weighting the final axial plastic-strain field (`PE11`) by its through-thickness lever arm and a beam-kinematics longitudinal kernel yields a signed length projection, `C11`. Anchored by one known FEA baseline per background pattern, the change in `C11` matched the direction of bow change in **28 of 28 perturbations** with a mean absolute error of **3.36 µm**. Paired local swaps then uncovered strong non-additivity and extensive spatio-temporal cancellation, showing how large mid-process interactions can cancel out across regions and over time by final cooling. [Case-by-case field-to-bow residuals](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv) · [Double-swap interactions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_interaction_summary.csv)
 
@@ -494,10 +538,10 @@ Alongside its mechanics findings, Stage 5 piloted a structured workflow for **mu
 - **Mechanism** formulated physical questions, hypotheses, and syntheses;
 - **CAE** prepared and verified finite-element decks and execution setups;
 - **ODB** independently extracted fields and verified numerical evidence;
-- **AbqJobPilot** and **Abaqus** executed the underlying thermo-mechanical solves;
+- **[AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot)** and **Abaqus** executed the underlying thermo-mechanical solves;
 - **Human researchers** remained firmly in the loop—setting research scope, compute budgets, solver authorisation, and stopping rules (including manually launching solves such as Run008).
 
-Across the ten-run production ledger, 66 tasks were logged (65 completed, 1 pending). The strength of this setup lay in **role separation and counterexample-driven iteration**: separating hypothesis formulation from field extraction ensured that surprising outcomes—Run007's spatial cancellation, Run008's adverse terminal bow, and Run009's weak-response outlier—prompted genuine scientific revision rather than confirmation bias. [Architecture](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/ARCHITECTURE.md) · [Public ledger · S5-C18](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/task-ledger.csv) · [Hypothesis revisions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md) · [Human decisions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HUMAN_INVOLVEMENT.md)
+Across the ten-run production ledger, 66 tasks were logged (65 completed, 1 pending). The strength of this setup lay in **role separation and counterexample-driven iteration**: separating hypothesis formulation from field extraction ensured that surprising outcomes—Run007's spatial cancellation, Run008's adverse terminal bow, and Run009's weak-response outlier—prompted genuine scientific revision rather than confirmation bias. The collaboration architecture and execution tooling piloted here subsequently grew into standalone open-source projects (see [Derived open-source architecture and tools](#navigation) below). [Architecture](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/ARCHITECTURE.md) · [Public ledger · S5-C18](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/task-ledger.csv) · [Hypothesis revisions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md) · [Human decisions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HUMAN_INVOLVEMENT.md)
 
 [![Historical AgentHub roles and execution handoffs: Mechanism coordinates with CAE and ODB; humans authorise the numerical work.](assets/research-portal/light/agenthub.svg#gh-light-mode-only)](assets/research-portal/light/agenthub.svg#gh-light-mode-only)
 [![Historical AgentHub roles and execution handoffs: Mechanism coordinates with CAE and ODB; humans authorise the numerical work.](assets/research-portal/dark/agenthub.svg#gh-dark-mode-only)](assets/research-portal/dark/agenthub.svg#gh-dark-mode-only)
@@ -569,6 +613,17 @@ The pinned links below open the core Stage 5 indices directly:
 | [stage3/variable-n-optimisation-and-rl](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage3/variable-n-optimisation-and-rl) | Variable-N native teachers, active surrogates, and RL | [be3476d](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a) |
 | [stage4/physical-modelling-and-diagnostics](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | Material activation and numerical stability diagnostics | [91ef518](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/91ef518086cdbea3864b6653285f52b98dcd2d25) |
 | [stage5/agentic-scientific-discovery](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | Mechanisms, field-to-bow relation, and agentic research | [dd89170](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/dd891702fc17ad15ac5579857797bfaa71bb4fc5) |
+
+### Derived open-source architecture and tools
+
+Two standalone open-source projects grew directly out of the engineering infrastructure and multi-agent workflow built during this study:
+
+| Project | Lineage and role |
+|---|---|
+| [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) | Originally created as the underlying Abaqus job executor for this project; now a lightweight execution platform with GUI, CLI, and MCP interfaces, integrated as VeriCAE's execution layer. |
+| [VeriCAE](https://github.com/BrunelXian/VeriCAE) | General-purpose agentic CAE research framework evolved from the Stage 5 multi-role collaboration and independent-verification architecture (AgentHub), extending goal-driven discovery beyond scan-order problems. |
+
+### Publications and citation
 
 Manuscripts are currently in preparation. When citing specific figures or numbers from this repository, please record the repository URL, stage commit hash, run/case ID, and data file. The work contributes both a quantitative mechanics bridge linking scan history, directional plastic strain, cooled bow, and non-additive process interaction, and a transparent multi-role workflow built on pre-registered protocols and counterexample-driven revision. Formal titles, authors, venues, and DOIs will be added upon publication. [Publication status](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/PUBLICATION_STATUS.md)
 

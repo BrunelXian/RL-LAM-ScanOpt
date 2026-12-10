@@ -1,0 +1,98 @@
+{
+  "number": 1,
+  "part": "工程智能",
+  "source": "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/aca63157ed3ae1987a34b13fd595fa5c4a81d528/README.zh-CN.md",
+  "canvas": {
+    "width": 1500,
+    "height": 1000,
+    "margin": 44
+  },
+  "palette": {
+    "paper": "#FFFEFA",
+    "ink": "#292D2B",
+    "muted": "#545C57",
+    "line": "#A3B0AB",
+    "blue": "#DFEBF3",
+    "navy": "#486675",
+    "green": "#E1EEDB",
+    "sage": "#426746",
+    "gold": "#FAEEC5",
+    "ochre": "#80621E",
+    "violet": "#EAE2F3",
+    "plum": "#6D587C"
+  },
+  "fonts": {
+    "chinese": "Ink Wen",
+    "latin": "Ink Comic"
+  },
+  "title": "让强化学习探索，让有限元判断",
+  "sources": [
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py"
+  ],
+  "series": "双层 FEA 教师",
+  "caption": "策略和工程规则生成扫描顺序，代理模型在低成本内层学习完整候选的优劣并排序。字母在输入和排序表中标记同一候选，选中者进入 Abaqus 热机械有限元求解至终冷。右侧以 N12 工件示意逐轨分区加热，薄板顶面显示轨道位置，正面截面及放大图显示实际的二维四节点耦合单元，金色标出本步施加体热源的区域。物理标签训练代理，代理奖励反馈给探索体。",
+  "foot": "模型、排列与名次为示意。可变轨道数阶段按同轨道数的 FEA 排名训练代理，PPO 在序列结束时获得奖励。",
+  "bands": [
+    "低成本内层",
+    "高保真外层"
+  ],
+  "heads": [
+    "探索体提出候选",
+    "代理教师快速排序",
+    "有限元作物理判定"
+  ],
+  "methods": [
+    "强化学习 · 工程启发式",
+    "估计完整序列的优劣",
+    "Abaqus 热机械求解"
+  ],
+  "orders": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      2,
+      1,
+      3
+    ],
+    [
+      1,
+      3,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      3,
+      2
+    ]
+  ],
+  "ranking": [
+    2,
+    0,
+    3,
+    1
+  ],
+  "keep": 2,
+  "candidateLabels": ["A", "B", "C", "D"],
+  "rankLabel": "排序",
+  "mesh": {
+    "inputId": "INP-1fe2a68dd5f7526c",
+    "elements": [56, 6],
+    "tracks": 12,
+    "marginColumns": 4,
+    "heatPatch": [20, 4, 2],
+    "sourceLabel": "本步体热源",
+    "sectionLabel": "CPE4T 截面网格"
+  },
+  "selected": "仅送精选批次",
+  "heat": "逐轨加热、冷却至终冷",
+  "outputs": "位移、塑性应变、残余拉应力",
+  "training": "终冷物理标签训练代理",
+  "reward": "代理奖励指导下一轮探索"
+}

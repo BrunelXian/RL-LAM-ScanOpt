@@ -1,0 +1,74 @@
+{
+  "number": 3,
+  "part": "Engineering Intelligence",
+  "source": "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/aca63157ed3ae1987a34b13fd595fa5c4a81d528/README.md",
+  "canvas": {
+    "width": 1500,
+    "height": 1000,
+    "margin": 44
+  },
+  "bodyOffsetY": 9,
+  "loopOffsetY": 45,
+  "caeToOdbSag": 30,
+  "palette": {
+    "paper": "#FFFEFA",
+    "ink": "#292D2B",
+    "muted": "#545C57",
+    "line": "#A3B0AB",
+    "blue": "#DFEBF3",
+    "navy": "#486675",
+    "green": "#E1EEDB",
+    "sage": "#426746",
+    "gold": "#FAEEC5",
+    "ochre": "#80621E",
+    "violet": "#EAE2F3",
+    "plum": "#6D587C"
+  },
+  "fonts": {
+    "latin": "Ink Comic",
+    "body": "Ink Body"
+  },
+  "title": "Agent-led scientific discovery",
+  "sources": [
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md",
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/EXPERIMENT_MATRIX.csv"
+  ],
+  "series": "Agent-led research cycle",
+  "caption": "The human researcher sets the goal of explaining cooled bow, defines the scope and constraints, controls the budget and authorises solves. Within those limits, Mechanism proposes hypotheses and synthesises evidence, CAE designs controlled perturbations and coordinates the solves, and ODB independently extracts and checks the fields. Three local swaps prompted the team to ask whether the final plastic strain field could explain the cooled bow. Tests across four background scan patterns established a quantitative field-to-bow relationship.",
+  "foot": "The researcher sets the direction and budget and authorises solves. ODB checks fields independently. Mechanism weighs the evidence and revises the hypothesis.",
+  "hub": "AgentHub",
+  "coordinate": "Multi-agent research",
+  "hypothesis": [
+    "Pose a hypothesis",
+    "Mechanism"
+  ],
+  "experiment": [
+    "Design controlled tests\nand coordinate solves",
+    "CAE"
+  ],
+  "evidence": [
+    "Independently inspect\nand verify fields",
+    "ODB"
+  ],
+  "revise": "Counterexample\nprompts revision",
+  "exampleTitle": "A pivotal counterexample",
+  "firstRun": "Run008 · Three local swaps",
+  "observations": [
+    "In each case the strain projection fell",
+    "at the first changed event. All three",
+    "final bows still grew in magnitude."
+  ],
+  "nextQuestion": "Can the final plastic strain field\nexplain the cooled bow?",
+  "secondRun": "Run009",
+  "test": "Four background scan patterns",
+  "finding": [
+    "A quantitative link between",
+    "final plastic strain and bow"
+  ],
+  "findingTag": "Scientific finding",
+  "questionTag": "The team revises its question",
+  "researcher": "Human researcher",
+  "objective": "Explain the cooled bow",
+  "scope": "Set scope and constraints",
+  "authority": "Set budget, approve solves"
+}

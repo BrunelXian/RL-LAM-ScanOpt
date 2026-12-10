@@ -1,8 +1,28 @@
+<div align="center">
+
 # RL-LAM-ScanOpt
 
-**激光增材制造的扫描顺序研究：从强化学习路径规划，到终冷变形机制的定量解释**
+**面向激光增材制造的强化学习、双层有限元优化与智能体主导科学发现**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [科研索引](docs/RESEARCH_INDEX.md) · [方法与来源登记](docs/METHOD_LINEAGE.md)
+*从强化学习与有限元教师双层架构出发，经由智能体主导的科学发现，建立方向塑性应变场与终冷弯曲的定量关系。*
+
+[English](README.md) · **简体中文**
+
+[![阶段 — Stage 1–5](https://img.shields.io/badge/Stages-1%20to%205-237468)](#evolution)
+[![架构 — 双层 FEA 教师](https://img.shields.io/badge/Architecture-Two--Level%20FEA%20Teacher-386597)](#bilevel)
+[![方法 — RL · 代理 · GNN](https://img.shields.io/badge/Methods-RL%20%C2%B7%20Surrogate%20%C2%B7%20GNN-70599C)](#learning)
+[![科学发现 — 智能体主导](https://img.shields.io/badge/Discovery-Agent--Led%20%C2%B7%20AgentHub-286E86)](#agents)
+<br>
+[![执行器 — AbqJobPilot](https://img.shields.io/badge/Execution-AbqJobPilot-97562F)](https://github.com/BrunelXian/AbqJobPilot)
+[![演化框架 — VeriCAE](https://img.shields.io/badge/Evolved%20Framework-VeriCAE-365E94)](https://github.com/BrunelXian/VeriCAE)
+[![求解器 — Abaqus 2024](https://img.shields.io/badge/Solver-Abaqus%202024-75612A)](#fea)
+[![数据 — 24 声明 · 94 CSV](https://img.shields.io/badge/Evidence-24%20Claims%20%C2%B7%2094%20CSVs-96536E)](#evidence)
+
+[六项核心发现](#findings) · [科研索引](docs/RESEARCH_INDEX.md) · [方法与来源登记](docs/METHOD_LINEAGE.md) · [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) · [VeriCAE](https://github.com/BrunelXian/VeriCAE)
+
+</div>
+
+<br>
 
 在激光增材制造中，即便工件几何、材料属性和总能量输入完全不变，仅仅调整激光扫过各条轨道的先后次序，冷却后的翘曲和残余应力也会出现显著差异。**RL-LAM-ScanOpt** 记录了围绕这一问题展开的五阶段研究：从最初的强化学习扫描环境起步，建立有限元教师驱动的双层优化架构，拓展至可变轨道数学习与物理建模诊断，最终通过多智能体协作，用终态方向塑性应变场定量联系了扫描历史与终冷弯曲。
 
@@ -12,29 +32,53 @@
 
 ### 第一部分 · 工程智能
 
-#### 1. 让强化学习负责探索，让有限元决定哪些策略真正有效
+#### 1. 让强化学习探索，让有限元判断
+
+<p align="center">
+  <a href="assets/research-contributions/final/zh-CN/figure-01-fea-teacher/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-01-fea-teacher/figure.svg" width="840" alt="双层 FEA 教师架构示意图：强化学习策略与工程启发式生成候选扫描顺序，代理教师低成本排序筛选，Abaqus 求解精选批次至终冷并将位移、塑性应变和残余拉应力反馈给下一轮探索。"></a>
+</p>
 
 一次热机械有限元分析（FEA）必须算完每条轨道的加热与冷却直至终冷，计算开销决定了它无法直接放进强化学习的每一步交互。项目为此建立了双层 FEA 教师架构：内层由策略网络、工程规则与代理模型在阶乘级的排列空间里低成本筛选候选；外层只对精选批次调用 Abaqus 求解到终冷，把真实的位移、塑性应变和残余拉应力反馈给下一轮建模。在可变轨道数阶段，同一轨道数内的有限元排名进一步转化为代理奖励，使 PPO 在整条序列完成后获得贴近物理目标的终端反馈。这套分工支撑了从固定 N32 到 12、16、24、40 轨原生模型的跨规模研究。 [由教师指标构造奖励](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [双层搜索如何工作](#bilevel)
 
-#### 2. 好的扫描顺序，不一定符合工程师的第一直觉
+#### 2. 优秀的工艺策略，不一定符合工程师的第一直觉
+
+<p align="center">
+  <a href="assets/research-contributions/final/zh-CN/figure-02-process-strategy/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-02-process-strategy/figure.svg" width="840" alt="N32 工艺策略对照示意图：学习辅助搜索找到的候选序列保留奇偶分组并在奇数组内局部折返，终冷参考区竖向位移极差为 47.09 µm，优于最佳工程规则奇偶交错的 99.72 µm。"></a>
+</p>
 
 工程师设计扫描路径时，通常偏爱规则、对称的排布；学习辅助搜索结合有限元反馈后，却找到了经验很难直接写出的组合。在固定 32 轨（N32）模型上，最优候选 `RLU2M_A28_V01` 沿用了奇偶分组的整体思路，却在组内走出了一段局部折返（23 → 29 → 27 → 25 → 31）。终冷后，它在参考区域内的竖向位移极差为 **47.09 µm**，不到最强工程基线——奇偶交错（**99.72 µm**）的一半。这两个结果分别是 234 条 GNN/RL 家族候选与 9 条工程规则对照在 Abaqus 中的最优实测值，体现了在更广候选空间内结合数据与物理评价的搜索价值。 [固定 N 的教师对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [归档的 N32 排列](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_combined552_plus_N32_teacher_dataset.csv)
 
-#### 3. 当局部预测成立、终态弯曲却增大，智能体开始寻找更好的解释
+#### 3. 智能体主导的科学发现
+
+<p align="center">
+  <a href="assets/research-contributions/final/zh-CN/figure-03-agentic-discovery/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-03-agentic-discovery/figure.svg" width="840" alt="智能体主导的科学发现示意图：人类研究者设定目标、预算与求解权限，AgentHub 团队协作提出假说、执行受控对照并独立核查场数据，借助 Run008 反例推动 Run009 转向检验终态塑性场与终冷弯曲的定量关系。"></a>
+</p>
 
 在 Run008 的三次局部轨道交换中，首个改变的扫描事件都按预期把应变投影推向负方向，可算到终冷，三例的弯曲幅值反而全部增大。多智能体科研框架 AgentHub 在这个节点上发挥了核心作用：Mechanism 负责提出假说，CAE 准备受控的扫描改动，ODB 独立提取并检验场数据，人类研究者决定方向、预算与求解授权。面对反例，团队没有修补旧解释，而是把问题转向了更本质的方向——在四种不同的背景扫描模式下，能否直接用*终态*塑性应变场定量解释最终弯曲？这次转向直接催生了 Stage 5 的核心场–形貌关系。 [改变研究方向的观察与反例](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md)
 
 ### 第二部分 · 激光增材制造科学发现
 
-#### 4. 压低变形与抑制残余拉应力，不必二选一
+#### 4. 存在一种扫描顺序，可同时降低变形与残余拉应力
+
+<p align="center">
+  <a href="assets/research-contributions/final/zh-CN/figure-04-distortion-stress/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-04-distortion-stress/figure.svg" width="840" alt="N40 逐行扫描基线变体的变形与残余拉应力协同下降对照图：交换两对轨道得到 G2_C12，全域 U2 极差从 1446.41 降至 1283.15 µm，底边轴向残余拉应力 S11 正峰值从 6.23 降至 2.93 MPa。"></a>
+</p>
 
 扫描次序决定了每个区域在何种热状态与约束下再次受热，同时影响终冷翘曲和残余应力。在 N40 逐行扫描基线上，只交换两对轨道（`G2_B0 → G2_C12`），终冷后的全域竖向位移极差就从 **1,446.41 µm 降至 1,283.15 µm**，底边轴向残余拉应力（S11）正峰值同步从 **6.23 MPa 降至 2.93 MPa**。在涵盖四种背景的 28 条受控变体中，有 10 条相对各自基线同时降低了全域位移极差、底边拉应力正峰值和底边拉应力积分，表明扫描顺序优化存在多目标协同改善的物理空间。 [同背景工程指标逐例对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all32_engineering_tradeoffs.csv)
 
-#### 5. 宏观上分散热输入，局部调控扫描连续性
+#### 5. 宏观分散热输入，局部调控扫描连续性
+
+<p align="center">
+  <a href="assets/research-contributions/final/zh-CN/figure-05-two-scale-principle/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-05-two-scale-principle/figure.svg" width="840" alt="双尺度扫描设计示意图：在全板尺度上跨区轮换分散热输入以抑制整体热积累，在邻轨尺度上调控扫描连续性与成组时机；Method C 在六组匹配掩码中五次优于逐行扫描。"></a>
+</p>
 
 面对变形控制，传统策略容易走向两极：逐行扫描让热量沿邻轨连续叠加，随机排列把热时机交给偶然，一味拉大跳距则只盯着空间距离。从算法探索到大样本统计，研究逐步提炼出一种双尺度扫描思路——**宏观上把热输入分散到整个工件以抑制整体热积累，局部上则有意识地调控邻轨的连续性与成组时机**。兼顾空间分散度与近期受热邻轨的 Method C，在六组相同掩码对照中五次胜过逐行扫描；对 1,228 个历史算例的分析也显示，宏观分散与局部成组在部分轨道数下存在交互，单纯增大跳距无法稳定换来低变形。 [双尺度假说检验](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/hypothesis_decision_table.csv) · [Method C 对照](#search)
 
-#### 6. 为什么仅仅反转扫描顺序，就能改写最终弯曲的方向和幅值？
+#### 6. 从塑性记忆中定量重建最终弯曲
+
+<p align="center">
+  <a href="assets/research-contributions/final/zh-CN/figure-06-plastic-memory-bow/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-06-plastic-memory-bow/figure.svg" width="840" alt="由终态方向塑性应变 PE11 空间加权积分 C11 定量重建最终有符号弯曲的机制图：时间反序将 N40 弯曲从 +147.81 降至 +12.04 µm，四种背景下 28 个扰动方向全部一致且平均绝对误差为 3.36 µm，底部展示双交换的时空抵消。"></a>
+</p>
 
 在 N40 参考算例中，把同一条扫描序列严格按时间反序执行，终冷后的有符号弯曲就从 **+147.81 µm 降到 +12.04 µm**；而左右空间镜像在报告精度内原样保留了这两个数值。这一反序对照促使团队进一步检查方向塑性应变。从终态轴向塑性应变场 `PE11` 出发，按纵向梁核与厚度方向力臂进行空间加权，可得到力学投影量 `C11`。在四种背景各锚定一条已知有限元基线后，`C11` 的变化在全部 **28/28 个扰动案例**中准确对应弯曲变化的方向，由场量推算弯曲的平均绝对误差为 **3.36 µm**。随后的双交换研究进一步揭示了显著的非加和性与时空抵消：局部改动的效应既依赖前序留下的热–塑状态，也会在不同区域和扫描历程中大幅相互抵消。 [逐例场量与弯曲残差](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_relation_residuals.csv) · [双交换交互对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_interaction_summary.csv)
 
@@ -494,10 +538,10 @@ Stage 5 在推进力学发现的同时，也实践了一套**多智能体参与�
 - **Mechanism** 负责提炼科学问题、构建假说与综合力学解释；
 - **CAE** 负责准备或检查有限元输入与求解配置；
 - **ODB** 独立执行场数据提取与定量检验；
-- **AbqJobPilot** 与 **Abaqus** 承担计算作业调度与数值求解；
+- **[AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot)** 与 **Abaqus** 承担计算作业调度与数值求解；
 - **人类研究者**始终把控研究范围、算力预算、求解授权与停止条件（包括手动启动 Run008 等关键算例）。
 
-整个生产周期共记录 66 项结构化任务（65 项完成、1 项待办）。这套架构的核心价值在于**角色解耦与反例驱动**：提出假说的角色不经手场数据提取，反例（Run007 的抵消警示、Run008 的不利终局与 Run009 的弱变化残差）会第一时间推动理论修正或路线切换。 [架构](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/ARCHITECTURE.md) · [任务记录 · S5-C18](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/task-ledger.csv) · [假说修订](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md) · [人类决策](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HUMAN_INVOLVEMENT.md)
+整个生产周期共记录 66 项结构化任务（65 项完成、1 项待办）。这套架构的核心价值在于**角色解耦与反例驱动**：提出假说的角色不经手场数据提取，反例（Run007 的抵消警示、Run008 的不利终局与 Run009 的弱变化残差）会第一时间推动理论修正或路线切换。这套协作与执行体系后续也进一步沉淀为独立开源项目（见文末[衍生开源架构与工具](#navigation)）。 [架构](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/ARCHITECTURE.md) · [任务记录 · S5-C18](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/task-ledger.csv) · [假说修订](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md) · [人类决策](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HUMAN_INVOLVEMENT.md)
 
 [![历史 AgentHub 的角色与执行交接：Mechanism 与 CAE、ODB 协作，人类决定数值工作授权。](assets/research-portal/light/agenthub.svg#gh-light-mode-only)](assets/research-portal/light/agenthub.svg#gh-light-mode-only)
 [![历史 AgentHub 的角色与执行交接：Mechanism 与 CAE、ODB 协作，人类决定数值工作授权。](assets/research-portal/dark/agenthub.svg#gh-dark-mode-only)](assets/research-portal/dark/agenthub.svg#gh-dark-mode-only)
@@ -569,6 +613,17 @@ python scripts/reproduce/recompute.py
 | [stage3/variable-n-optimisation-and-rl](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage3/variable-n-optimisation-and-rl) | 可变 N 原生教师、主动学习与强化学习 | [be3476d](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a) |
 | [stage4/physical-modelling-and-diagnostics](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | 材料沉积激活与数值稳定性诊断 | [91ef518](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/91ef518086cdbea3864b6653285f52b98dcd2d25) |
 | [stage5/agentic-scientific-discovery](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | 力学机制、状态–形貌关系与多智能体科研 | [dd89170](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/dd891702fc17ad15ac5579857797bfaa71bb4fc5) |
+
+### 衍生开源架构与工具
+
+本项目在推进过程中孵化出两套独立开源的工程与科研基础设施：
+
+| 开源项目 | 与本项目的渊源与定位 |
+|---|---|
+| [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) | 最初为本项目编写的底层 Abaqus 作业执行器，现已发展为支持 GUI、CLI 与 MCP 接口的轻量级 Abaqus 执行平台，并作为执行层并入 VeriCAE。 |
+| [VeriCAE](https://github.com/BrunelXian/VeriCAE) | 从本项目 Stage 5 的多智能体协作与独立验证架构（AgentHub）演化而来的通用 CAE 智能体科研框架，将目标驱动的科学探索推广至更广泛的数值仿真任务。 |
+
+### 论文与引用
 
 相关学术论文正在撰写中。若需引用本仓库的具体数值或方法，请注明仓库地址、对应阶段提交哈希、Run/案例编号及数据文件。本项目的核心学术贡献包含两方面：在激光增材制造力学上，揭示了扫描顺序、方向塑性应变场、终冷弯曲与非加和过程交互之间的定量联系；在科研方法论上，实践了结合事前约定、独立角色检验与反例驱动迭代的透明研究范式。正式论文题名、作者、期刊及 DOI 将在发表后同步更新。 [论文状态](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/PUBLICATION_STATUS.md)
 

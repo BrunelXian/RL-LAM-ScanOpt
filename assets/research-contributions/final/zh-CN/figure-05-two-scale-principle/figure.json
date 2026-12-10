@@ -1,0 +1,56 @@
+{
+  "number": 5,
+  "part": "激光增材制造",
+  "source": "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/aca63157ed3ae1987a34b13fd595fa5c4a81d528/README.zh-CN.md",
+  "canvas": {
+    "width": 1500,
+    "height": 1000,
+    "margin": 44
+  },
+  "palette": {
+    "paper": "#FFFEFA",
+    "ink": "#292D2B",
+    "muted": "#545C57",
+    "line": "#A3B0AB",
+    "blue": "#DFEBF3",
+    "navy": "#486675",
+    "green": "#E1EEDB",
+    "sage": "#426746",
+    "gold": "#FAEEC5",
+    "ochre": "#80621E",
+    "violet": "#EAE2F3",
+    "plum": "#6D587C"
+  },
+  "fonts": {
+    "chinese": "Ink Wen",
+    "latin": "Ink Comic"
+  },
+  "title": "宏观分散热输入，局部调控扫描连续性",
+  "series": "双尺度设计假说",
+  "foot": "Method C 在 6 组匹配掩码中 5 次优于逐行。1,228 个历史算例仅在部分轨道数下支持分散与成组的交互。",
+  "caption": "六步访问示意沿甲、丙、丙、乙、丙、甲三地轮换。同在丙区，相邻轨 A 和 B 连续受热，B 和 C 之间穿插一次乙区访问。分区和步次用于说明设计假说，实证范围单列于图底。",
+  "sources": [
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/aca63157ed3ae1987a34b13fd595fa5c4a81d528/README.zh-CN.md#search",
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/hypothesis_decision_table.csv"
+  ],
+  "global": "全板 · 分散热输入",
+  "local": "邻轨 · 调节访问时机",
+  "regions": [
+    {"name": "甲", "fill": "blue", "ink": "navy"},
+    {"name": "乙", "fill": "violet", "ink": "plum"},
+    {"name": "丙", "fill": "green", "ink": "sage"}
+  ],
+  "tracksPerRegion": 5,
+  "localRegion": 2,
+  "localTracks": {"0": "A", "1": "B", "2": "C"},
+  "visits": [[0, 0], [2, 0], [2, 1], [1, 1], [2, 2], [0, 3]],
+  "jump": "跨区",
+  "sequenceLabel": "访问区域",
+  "stepLabel": "步次",
+  "away": "远区",
+  "neighbor": "邻轨",
+  "localGroup": "邻轨成组",
+  "gap": "穿插乙区",
+  "example": "设计示意",
+  "principle": "跨区轮换以抑制整体热积累，同一区域内可逐段调节邻轨受热的间隔。"
+}

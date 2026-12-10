@@ -1,0 +1,73 @@
+{
+  "number": 3,
+  "part": "工程智能",
+  "source": "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/aca63157ed3ae1987a34b13fd595fa5c4a81d528/README.zh-CN.md",
+  "canvas": {
+    "width": 1500,
+    "height": 1000,
+    "margin": 44
+  },
+  "bodyOffsetY": 9,
+  "loopOffsetY": 45,
+  "caeToOdbSag": 30,
+  "palette": {
+    "paper": "#FFFEFA",
+    "ink": "#292D2B",
+    "muted": "#545C57",
+    "line": "#A3B0AB",
+    "blue": "#DFEBF3",
+    "navy": "#486675",
+    "green": "#E1EEDB",
+    "sage": "#426746",
+    "gold": "#FAEEC5",
+    "ochre": "#80621E",
+    "violet": "#EAE2F3",
+    "plum": "#6D587C"
+  },
+  "fonts": {
+    "chinese": "Ink Wen",
+    "latin": "Ink Comic"
+  },
+  "title": "智能体主导的科学发现",
+  "sources": [
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/agentic-research/HYPOTHESIS_REVISION.md",
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/EXPERIMENT_MATRIX.csv"
+  ],
+  "series": "智能体科研闭环",
+  "caption": "人类研究者提出解释终冷弯曲的目标，限定研究范围与约束，控制预算并授权求解。AgentHub 的 Mechanism 在这个范围内提出假说并综合证据，CAE 准备受控改动并协调获授权求解，ODB 独立提取并检验场量。三次局部交换的反例让团队改问终态塑性场能否解释终冷弯曲，在四种背景下检验后形成场–形貌定量关系。",
+  "foot": "人类研究者决定研究方向、预算与求解授权。ODB 独立查场，Mechanism 综合证据并修订假说。",
+  "hub": "AgentHub",
+  "coordinate": "智能体协同研究",
+  "hypothesis": [
+    "提出机制假说",
+    "Mechanism"
+  ],
+  "experiment": [
+    "设计对照并协调求解",
+    "CAE"
+  ],
+  "evidence": [
+    "独立查场与检验",
+    "ODB"
+  ],
+  "revise": "反例促成修订",
+  "exampleTitle": "一次改变研究方向的反例",
+  "firstRun": "Run008 · 三次局部交换",
+  "observations": [
+    "首变事件的应变投影均向负方向更新",
+    "终冷弯曲幅值却都增大"
+  ],
+  "nextQuestion": "终态塑性场能解释弯曲吗？",
+  "secondRun": "Run009",
+  "test": "在四种扫描背景下检验",
+  "finding": [
+    "终态塑性场与弯曲的",
+    "定量关系"
+  ],
+  "findingTag": "科学发现",
+  "questionTag": "团队修订研究问题",
+  "researcher": "人类研究者",
+  "objective": "设定目标 · 解释终冷弯曲",
+  "scope": "限定研究范围与约束",
+  "authority": "控制预算，授权数值求解"
+}

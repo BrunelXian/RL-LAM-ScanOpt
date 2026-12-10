@@ -1,0 +1,98 @@
+{
+  "number": 5,
+  "part": "Laser additive manufacturing",
+  "source": "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/aca63157ed3ae1987a34b13fd595fa5c4a81d528/README.md",
+  "canvas": {
+    "width": 1500,
+    "height": 1000,
+    "margin": 44
+  },
+  "palette": {
+    "paper": "#FFFEFA",
+    "ink": "#292D2B",
+    "muted": "#545C57",
+    "line": "#A3B0AB",
+    "blue": "#DFEBF3",
+    "navy": "#486675",
+    "green": "#E1EEDB",
+    "sage": "#426746",
+    "gold": "#FAEEC5",
+    "ochre": "#80621E",
+    "violet": "#EAE2F3",
+    "plum": "#6D587C"
+  },
+  "fonts": {
+    "latin": "Ink Comic",
+    "body": "Ink Body"
+  },
+  "title": "Disperse heat input globally; tune scan continuity locally",
+  "series": "Two-scale design hypothesis",
+  "foot": "Method C outperformed raster scanning on 5 of 6 matched masks.\nAcross 1,228 archived cases, evidence for a dispersion–grouping interaction was limited to some track counts.",
+  "caption": "A six-step schematic visits zones I, III, III, II, III and I. In zone III, neighbouring tracks A and B are heated in succession. A visit to zone II separates tracks B and C. The zones and scan steps illustrate the design hypothesis. The footer reports the numerical evidence.",
+  "sources": [
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/aca63157ed3ae1987a34b13fd595fa5c4a81d528/README.md#search",
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/hypothesis_decision_table.csv"
+  ],
+  "global": "Whole plate · spread heat input",
+  "local": "Adjacent tracks · tune visit timing",
+  "regions": [
+    {
+      "name": "I",
+      "fill": "blue",
+      "ink": "navy"
+    },
+    {
+      "name": "II",
+      "fill": "violet",
+      "ink": "plum"
+    },
+    {
+      "name": "III",
+      "fill": "green",
+      "ink": "sage"
+    }
+  ],
+  "tracksPerRegion": 5,
+  "localRegion": 2,
+  "localTracks": {
+    "0": "A",
+    "1": "B",
+    "2": "C"
+  },
+  "visits": [
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      0,
+      3
+    ]
+  ],
+  "jump": "Switch zones",
+  "sequenceLabel": "Visit order",
+  "stepLabel": "Step",
+  "away": "Other\nzones",
+  "neighbor": "Track",
+  "localGroup": "Grouped",
+  "gap": "Via zone II",
+  "example": "Schematic",
+  "principle": "Cycle among zones to limit heat buildup across the plate.\nWithin a zone, vary the interval between adjacent tracks.",
+  "zoneLabel": "Zone {name}"
+}

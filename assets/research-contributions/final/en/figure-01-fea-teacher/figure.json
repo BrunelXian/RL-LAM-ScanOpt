@@ -1,0 +1,110 @@
+{
+  "number": 1,
+  "part": "Engineering Intelligence",
+  "source": "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/aca63157ed3ae1987a34b13fd595fa5c4a81d528/README.md",
+  "canvas": {
+    "width": 1500,
+    "height": 1000,
+    "margin": 44
+  },
+  "palette": {
+    "paper": "#FFFEFA",
+    "ink": "#292D2B",
+    "muted": "#545C57",
+    "line": "#A3B0AB",
+    "blue": "#DFEBF3",
+    "navy": "#486675",
+    "green": "#E1EEDB",
+    "sage": "#426746",
+    "gold": "#FAEEC5",
+    "ochre": "#80621E",
+    "violet": "#EAE2F3",
+    "plum": "#6D587C"
+  },
+  "fonts": {
+    "latin": "Ink Comic",
+    "body": "Ink Body"
+  },
+  "title": "Let reinforcement learning explore; let finite elements decide",
+  "sources": [
+    "https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py"
+  ],
+  "series": "Bilevel FEA teacher",
+  "caption": "Policies and engineering rules propose scan orders. The surrogate teacher ranks complete orders in the low-cost inner loop. Each letter identifies the same candidate before and after ranking. Abaqus evaluates the selected batch through final cooling. The top of the N12 plate locates the scan tracks. The front section and inset show the actual two-dimensional, four-node coupled elements. Gold marks the elements with an active volumetric heat source. The physical labels train the surrogate, whose reward guides the next round of exploration.",
+  "foot": "Model, orders and ranks are schematic. In the variable-track study, the surrogate learns FEA rankings within each track count. PPO receives its reward at the end of each sequence.",
+  "bands": [
+    "Low-cost inner loop",
+    "High-fidelity outer loop"
+  ],
+  "heads": [
+    "Propose scan orders",
+    "Surrogate teacher",
+    "Finite element evaluation"
+  ],
+  "methods": [
+    "RL and engineering heuristics",
+    "Rank complete scan orders",
+    "Abaqus thermomechanical analysis"
+  ],
+  "orders": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      2,
+      1,
+      3
+    ],
+    [
+      1,
+      3,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      3,
+      2
+    ]
+  ],
+  "ranking": [
+    2,
+    0,
+    3,
+    1
+  ],
+  "keep": 2,
+  "candidateLabels": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "rankLabel": "Rank",
+  "mesh": {
+    "inputId": "INP-1fe2a68dd5f7526c",
+    "elements": [
+      56,
+      6
+    ],
+    "tracks": 12,
+    "marginColumns": 4,
+    "heatPatch": [
+      20,
+      4,
+      2
+    ],
+    "sourceLabel": "Active body heat source",
+    "sectionLabel": "CPE4T section mesh"
+  },
+  "selected": "Selected batch",
+  "heat": "Trackwise heating and final cooling",
+  "outputs": "Displacement, plastic strain,\nresidual tensile stress",
+  "training": "Final-state FEA labels train the surrogate",
+  "reward": "Surrogate rewards guide the next search"
+}
