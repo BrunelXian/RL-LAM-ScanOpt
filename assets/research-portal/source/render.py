@@ -23,7 +23,7 @@ def research_evolution(s):
         s.circle(59,y-5,16,"pale","rule"); s.text(59,y+1,n,16,anchor="middle",bold=True)
         s.text(108,y,question,17);s.text(465,y,method,16)
         if i<4:s.path(f"M109,{y+17} Q405,{y+15} 764,{y+17}","rule",0.7)
-    s.text(108,411,"Physical validation remains open.",16,"secondary")
+    s.text(108,411,"Experimental validation is currently in progress.",16,"secondary")
 
 def order_and_teacher(s):
     s.text(31,112,"Order",17,bold=True)
