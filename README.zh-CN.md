@@ -6,8 +6,6 @@
 
 *从强化学习与有限元教师双层架构出发，经由智能体主导的科学发现，建立方向塑性应变场与终冷弯曲的定量关系。*
 
-[English](README.md) · **简体中文**
-
 [![阶段 — Stage 1–5](https://img.shields.io/badge/Stages-1%20to%205-237468)](#evolution)
 [![架构 — 双层 FEA 教师](https://img.shields.io/badge/Architecture-Two--Level%20FEA%20Teacher-386597)](#bilevel)
 [![方法 — RL · 代理 · GNN](https://img.shields.io/badge/Methods-RL%20%C2%B7%20Surrogate%20%C2%B7%20GNN-70599C)](#learning)
@@ -18,7 +16,9 @@
 [![求解器 — Abaqus 2024](https://img.shields.io/badge/Solver-Abaqus%202024-75612A)](#fea)
 [![数据 — 24 声明 · 94 CSV](https://img.shields.io/badge/Evidence-24%20Claims%20%C2%B7%2094%20CSVs-96536E)](#evidence)
 
-[六项核心发现](#findings) · [科研索引](docs/RESEARCH_INDEX.md) · [方法与来源登记](docs/METHOD_LINEAGE.md) · [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) · [VeriCAE](https://github.com/BrunelXian/VeriCAE)
+[English](README.md) · **简体中文**
+
+[科研索引](docs/RESEARCH_INDEX.md) · [方法与来源登记](docs/METHOD_LINEAGE.md) · [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) · [VeriCAE](https://github.com/BrunelXian/VeriCAE)
 
 </div>
 
@@ -26,13 +26,27 @@
 
 在激光增材制造中，即便工件几何、材料属性和总能量输入完全不变，仅仅调整激光扫过各条轨道的先后次序，冷却后的翘曲和残余应力也会出现显著差异。**RL-LAM-ScanOpt** 记录了围绕这一问题展开的五阶段研究：从最初的强化学习扫描环境起步，建立有限元教师驱动的双层优化架构，拓展至可变轨道数学习与物理建模诊断，最终通过多智能体协作，用终态方向塑性应变场定量联系了扫描历史与终冷弯曲。
 
-<a name="findings"></a>
+**目录**
 
-## 六项核心研究发现
+[01 核心研究发现](#findings) · [02 研究历程](#timeline) · [03 技术演进](#evolution) · [04 研究方法](#methodology)<br>
+[05 科学分析](#analysis) · [06 证据与复现](#evidence) · [07 实验验证](#experiments)
+
+<details>
+<summary>详细技术导航</summary>
+
+- **04 · 研究方法与计算架构**：[研究背景与科学问题](#question) · [RL 环境](#environment) · [奖励诊断](#reward) · [双层架构](#bilevel) · [Abaqus 教师标签](#teacher) · [固定 N（N32）优化](#search) · [可变 N、代理、GNN 与 PPO](#learning) · [物理建模与数值可靠性](#fea)
+- **05 · 科学分析与机制发现**：[扫描历史与物理机制](#discoveries) · [PE11–C11 推导与残差分析](#model) · [非加和性与时空抵消](#history) · [终冷工程权衡](#trade) · [多智能体科研与 AgentHub 轨迹](#agents)
+- **06 · 科研证据与可复现性**：[全项目贡献总结](#contributions) · [开放数据、研究索引与复算](#open-data) · [仓库导航、衍生工具与引用](#navigation)
+
+</details>
+
+<a name="findings"></a><a name="六项核心研究发现"></a>
+
+## 01 · 六项核心研究发现
 
 ### 第一部分 · 工程智能
 
-#### 1. 让强化学习探索，让有限元判断
+#### F01 · 让强化学习探索，让有限元判断
 
 <p align="center">
   <a href="assets/research-contributions/final/zh-CN/figure-01-fea-teacher/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-01-fea-teacher/figure.svg" width="840" alt="双层 FEA 教师架构示意图：强化学习策略与工程启发式生成候选扫描顺序，代理教师低成本排序筛选，Abaqus 求解精选批次至终冷并将位移、塑性应变和残余拉应力反馈给下一轮探索。"></a>
@@ -40,7 +54,7 @@
 
 一次热机械有限元分析（FEA）必须算完每条轨道的加热与冷却直至终冷，计算开销决定了它无法直接放进强化学习的每一步交互。项目为此建立了双层 FEA 教师架构：内层由策略网络、工程规则与代理模型在阶乘级的排列空间里低成本筛选候选；外层只对精选批次调用 Abaqus 求解到终冷，把真实的位移、塑性应变和残余拉应力反馈给下一轮建模。在可变轨道数阶段，同一轨道数内的有限元排名进一步转化为代理奖励，使 PPO 在整条序列完成后获得贴近物理目标的终端反馈。这套分工支撑了从固定 N32 到 12、16、24、40 轨原生模型的跨规模研究。 [由教师指标构造奖励](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [双层搜索如何工作](#bilevel)
 
-#### 2. 优秀的工艺策略，不一定符合工程师的第一直觉
+#### F02 · 优秀的工艺策略，不一定符合工程师的第一直觉
 
 <p align="center">
   <a href="assets/research-contributions/final/zh-CN/figure-02-process-strategy/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-02-process-strategy/figure.svg" width="840" alt="N32 工艺策略对照示意图：学习辅助搜索找到的候选序列保留奇偶分组并在奇数组内局部折返，终冷参考区竖向位移极差为 47.09 µm，优于最佳工程规则奇偶交错的 99.72 µm。"></a>
@@ -48,7 +62,7 @@
 
 工程师设计扫描路径时，通常偏爱规则、对称的排布；学习辅助搜索结合有限元反馈后，却找到了经验很难直接写出的组合。在固定 32 轨（N32）模型上，最优候选 `RLU2M_A28_V01` 沿用了奇偶分组的整体思路，却在组内走出了一段局部折返（23 → 29 → 27 → 25 → 31）。终冷后，它在参考区域内的竖向位移极差为 **47.09 µm**，不到最强工程基线——奇偶交错（**99.72 µm**）的一半。这两个结果分别是 234 条 GNN/RL 家族候选与 9 条工程规则对照在 Abaqus 中的最优实测值，体现了在更广候选空间内结合数据与物理评价的搜索价值。 [固定 N 的教师对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [归档的 N32 排列](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_combined552_plus_N32_teacher_dataset.csv)
 
-#### 3. 智能体主导的科学发现
+#### F03 · 智能体主导的科学发现
 
 <p align="center">
   <a href="assets/research-contributions/final/zh-CN/figure-03-agentic-discovery/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-03-agentic-discovery/figure.svg" width="840" alt="智能体主导的科学发现示意图：人类研究者设定目标、预算与求解权限，AgentHub 团队协作提出假说、执行受控对照并独立核查场数据，借助 Run008 反例推动 Run009 转向检验终态塑性场与终冷弯曲的定量关系。"></a>
@@ -58,7 +72,7 @@
 
 ### 第二部分 · 激光增材制造科学发现
 
-#### 4. 存在一种扫描顺序，可同时降低变形与残余拉应力
+#### F04 · 存在一种扫描顺序，可同时降低变形与残余拉应力
 
 <p align="center">
   <a href="assets/research-contributions/final/zh-CN/figure-04-distortion-stress/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-04-distortion-stress/figure.svg" width="840" alt="N40 逐行扫描基线变体的变形与残余拉应力协同下降对照图：交换两对轨道得到 G2_C12，全域 U2 极差从 1446.41 降至 1283.15 µm，底边轴向残余拉应力 S11 正峰值从 6.23 降至 2.93 MPa。"></a>
@@ -66,7 +80,7 @@
 
 扫描次序决定了每个区域在何种热状态与约束下再次受热，同时影响终冷翘曲和残余应力。在 N40 逐行扫描基线上，只交换两对轨道（`G2_B0 → G2_C12`），终冷后的全域竖向位移极差就从 **1,446.41 µm 降至 1,283.15 µm**，底边轴向残余拉应力（S11）正峰值同步从 **6.23 MPa 降至 2.93 MPa**。在涵盖四种背景的 28 条受控变体中，有 10 条相对各自基线同时降低了全域位移极差、底边拉应力正峰值和底边拉应力积分，表明扫描顺序优化存在多目标协同改善的物理空间。 [同背景工程指标逐例对照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all32_engineering_tradeoffs.csv)
 
-#### 5. 宏观分散热输入，局部调控扫描连续性
+#### F05 · 宏观分散热输入，局部调控扫描连续性
 
 <p align="center">
   <a href="assets/research-contributions/final/zh-CN/figure-05-two-scale-principle/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-05-two-scale-principle/figure.svg" width="840" alt="双尺度扫描设计示意图：在全板尺度上跨区轮换分散热输入以抑制整体热积累，在邻轨尺度上调控扫描连续性与成组时机；Method C 在六组匹配掩码中五次优于逐行扫描。"></a>
@@ -74,7 +88,7 @@
 
 面对变形控制，传统策略容易走向两极：逐行扫描让热量沿邻轨连续叠加，随机排列把热时机交给偶然，一味拉大跳距则只盯着空间距离。从算法探索到大样本统计，研究逐步提炼出一种双尺度扫描思路——**宏观上把热输入分散到整个工件以抑制整体热积累，局部上则有意识地调控邻轨的连续性与成组时机**。兼顾空间分散度与近期受热邻轨的 Method C，在六组相同掩码对照中五次胜过逐行扫描；对 1,228 个历史算例的分析也显示，宏观分散与局部成组在部分轨道数下存在交互，单纯增大跳距无法稳定换来低变形。 [双尺度假说检验](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/hypothesis_decision_table.csv) · [Method C 对照](#search)
 
-#### 6. 从塑性记忆中定量重建最终弯曲
+#### F06 · 从塑性记忆中定量重建最终弯曲
 
 <p align="center">
   <a href="assets/research-contributions/final/zh-CN/figure-06-plastic-memory-bow/figure.svg"><img src="assets/research-contributions/final/zh-CN/figure-06-plastic-memory-bow/figure.svg" width="840" alt="由终态方向塑性应变 PE11 空间加权积分 C11 定量重建最终有符号弯曲的机制图：时间反序将 N40 弯曲从 +147.81 降至 +12.04 µm，四种背景下 28 个扰动方向全部一致且平均绝对误差为 3.36 µm，底部展示双交换的时空抵消。"></a>
@@ -85,9 +99,24 @@
 [![四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)
 [![四个 N40 背景的 28 个变体；弯曲变化量与 C11 变化量接近单位斜率参照线。正负变化均计入方向一致性。](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)
 
-<a name="evolution"></a>
+<a name="timeline"></a>
 
-## 五个阶段的研究演进
+## 02 · 研究历程与国际科研合作
+
+<p align="center">
+  <a href="assets/research-timeline/research_timeline_zh.svg"><img src="assets/research-timeline/research_timeline_zh.svg" width="840" alt="RL-LAM-ScanOpt 研究历程与国际科研合作时间线：2026年4–6月（已完成）布鲁内尔大学与中国科学院自动化研究所合作开展双层 FEA 教师架构与强化学习探索；2026年9月（研究里程碑）布鲁内尔大学开展智能体辅助科学发现；2026年6月至今（进行中）清华大学开展激光增材制造实验验证；未来计划（计划中）拟与英国 ISIS 中子与缪子源及东莞材料基因高等理工研究院合作开展中子衍射残余应力测量。"></a>
+</p>
+<!-- AGENT-READABLE DIAGRAM SUMMARY: RL-LAM-ScanOpt 研究历程与国际科研合作时间线（V2.5）
+- 2026年4–6月｜已完成｜双层 FEA 教师架构：构建双层有限元教师架构，通过代理模型快速筛选候选策略，并利用高保真热力耦合有限元分析提供物理评价与学习反馈。参与机构：布鲁内尔大学（Brunel University of London）、中国科学院自动化研究所（Institute of Automation, Chinese Academy of Sciences）。
+- 2026年4–6月｜已完成｜强化学习探索：利用强化学习探索激光扫描策略，在不同扫描轨道数量下比较算法生成策略与传统工程策略的性能差异。参与机构：布鲁内尔大学、中国科学院自动化研究所。
+- 2026年9月｜研究里程碑｜智能体辅助科学发现：借助智能体开展科学推理，探究方向性塑性应变如何定量联系激光扫描历程与残余变形。主要研究机构：布鲁内尔大学。
+- 2026年6月至今｜进行中｜实验验证：正在开展激光增材制造实验，用于检验数值预测结果及智能体辅助研究提出的物理机制（实验正在推进，尚未完成最终验证，本仓库暂未公布实测数据）。参与机构：清华大学（Tsinghua University）。
+- 未来计划｜计划中｜残余应力测量：计划采用中子衍射测量材料内部的残余应力分布，进一步评估数值预测结果（属拟开展的计划合作，不代表已获正式机时或实验审批）。拟合作机构：英国 ISIS 中子与缪子源（ISIS Neutron and Muon Source, UK）、东莞材料基因高等理工研究院（CEAM, Dongguan）。
+-->
+
+<a name="evolution"></a><a name="五个阶段的研究演进"></a>
+
+## 03 · 技术演进与版本历史
 
 这项研究沿着一条清晰的问题主线逐步推进。最初我们在轻量级热代理环境中测试强化学习能否学会避热扫描；当诊断发现代理高分仍会造成局部热聚集后，研究引入 Abaqus 有限元作为固定 N 阶段的物理教师；接着把问题推广到多组原生轨道数，系统检验主动学习代理、图模型、模仿学习与 PPO 的能力边界；进入 Stage 4 后，我们转而排查材料沉积激活与数值离散对教师模型的影响；最终在 Stage 5，研究从“寻找低变形序列”走向“解释变形从何而来”，借助受控扰动与多智能体协作建立了塑性应变场与终冷弯曲的定量联系。
 
@@ -102,11 +131,13 @@
 | [Stage 4 · 物理建模与诊断](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | 能否把预分区加热升级为真实材料沉积激活？完整 32 滴激活在求解器中受阻，支承边界与时间分辨率随之成为独立课题。 | 单滴算例、四臂求解器干预与 N24 成对支承对照。 |
 | [Stage 5 · 机制发现与智能体科研](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | 扫描历史如何经由方向塑性应变场决定终冷弯曲？反序、镜像与双交换揭示了 `C11`–弯曲定量关系及显著的时空抵消。 | 历史数据库分析、受控场量对照与 AgentHub 多角色协同研究。 |
 
-[核心发现](#findings) · [研究问题](#question) · [研究演变](#evolution) · [RL 环境](#environment) · [奖励诊断](#reward) · [双层架构](#bilevel) · [教师标签生产](#teacher) · [固定 N](#search) · [可变 N 与 PPO](#learning) · [模型可靠性](#fea) · [机制研究](#discoveries) · [公式与残差](#model) · [历史依赖](#history) · [工程指标](#trade) · [科研协作](#agents) · [贡献与复现](#contributions) · [数据](#evidence) · [引用](#navigation) · [实验方向](#experiments)
+<a name="methodology"></a>
+
+## 04 · 研究方法与计算架构
 
 <a name="question"></a>
 
-## 研究背景与科学问题
+### 研究背景与科学问题
 
 激光依次扫过一组既定轨道，每条轨道只扫一次。让控制器学会把所有轨道完整扫完并不困难，真正棘手的是：**能否让它选出一条冷却后变形更小、残余拉应力更低的顺序？**
 
@@ -115,7 +146,7 @@
 随着推进，全项目凝聚为两个紧密相连的问题：
 
 - **优化问题：在阶乘级的排列空间里，哪些扫描顺序值得消耗一次昂贵的有限元求解？** 我们先后在固定 32 轨以及 12、16、24、40 轨原生模型上，系统检验了工程规则、监督代理、图网络、模仿学习与强化学习策略。
-- **物理问题：工件彻底冷却之后，扫描历史究竟在材料内部留下了什么？** 在厘清材料激活与数值步长对模型的影响后，研究通过时间反序、空间镜像与局部交换等受控数值实验，把终态轴向塑性应变场 `PE11` 与有符号弯曲定量联系了起来。目前全部结果均来自热机械有限元模拟，实物加工与测量已规划为下一阶段工作。
+- **物理问题：工件彻底冷却之后，扫描历史究竟在材料内部留下了什么？** 在厘清材料激活与数值步长对模型的影响后，研究通过时间反序、空间镜像与局部交换等受控数值实验，把终态轴向塑性应变场 `PE11` 与有符号弯曲定量联系了起来。本仓库目前已公布的定量结果来自热机械有限元模拟；激光增材制造实验验证（清华大学，2026年6月至今）正在进行中，面向内部残余应力分布的中子衍射测量处于计划合作阶段。
 
 固定轨道位置、材料属性、几何尺寸、力学支承与热载时序后，唯一的设计变量是各条轨道受热的排列顺序 $\pi$ 。可行解数量随轨道数 $N$ 呈阶乘增长：
 
@@ -136,7 +167,7 @@ $$
 
 <a name="environment"></a>
 
-## 最初的 RL 问题：一步该让策略决定什么？
+### 最初的 RL 问题：一步该让策略决定什么？
 
 将扫描规划建模为强化学习问题，动机很直接：激光每扫完一笔，都会改变工件随后的热状态，进而影响下一笔的决策环境。最初的原型构建在一个受限沉积区域内，把 TWI 字形目标降采样到 64 × 64 网格，向策略输入目标掩码、已扫描掩码和归一化热记忆图三个通道。即便已访问的单元集合相同，访问次序不同也会在第三通道中留下不同的热分布。 [最初研究计划](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/PROJECT_PLAN.md) · [早期实现记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/WORK_SUMMARY.md) · [条带环境](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/env_scan.py)
 
@@ -149,7 +180,7 @@ $$
 
 <a name="reward"></a>
 
-## 拆解奖励函数：早期策略究竟学到了什么？
+### 拆解奖励函数：早期策略究竟学到了什么？
 
 为什么 PPO 的热峰值反而高过随机与贪心？回溯并拆解奖励代码后，答案一目了然。上述 1,792 回合的条带快照使用的是初版综合奖励（按累计覆盖率加 1.0，扣除整图热方差 0.5 与峰值 0.1，以倒数形式奖励较小的局部温差 0.25 与较弱的热点聚集 0.2，非法选择扣 100 分）。为了看清每一项激励的实际分量，Stage A 将奖励重构为独立记录的分项结构：合法动作的新增覆盖与最终完成单独计分，热峰值、热方差、局部再热与移动代价各自记录；非法动作走独立分支扣 5 分（预留的支撑风险项在该版中权重为零）。 [条带快照的奖励代码](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/79a2dc270d9b7339ece29355239d89b350959b81/rl/env_scan.py) · [分项奖励首次实现](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/080550238dee388647cc734369ad087e085cf309/core/reward.py) · [奖励实现](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/core/reward.py) · [奖励分项表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_terms_contribution_summary.csv)
 
@@ -175,7 +206,7 @@ $$
 
 <a name="bilevel"></a>
 
-## 双层架构：把有限元预算花在刀刃上
+### 双层架构：把有限元预算花在刀刃上
 
 热代理可以低成本评估大量状态转移，而一次 Abaqus 热机械耦合分析必须从头积分完整加热与冷却周期。双层架构让二者各司其职，通过 LDED 适配器以“完整排列 + 几何与工艺元数据”作为接口。在首个 N32 适配器协议中，工作面为 100 × 40 mm，扫描覆盖区为 96 × 36 mm，轨距 3 mm、单轨长 36 mm，按 10 mm/s 名义扫速换算每轨 3.6 s（后文 N40 教师对应独立的二维试条几何与时序）。 [适配器协议](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/lded_fea_teacher_pipeline.md)
 
@@ -188,7 +219,7 @@ $$
 
 <a name="teacher"></a>
 
-## 一条扫描序列如何转化为可靠的 Abaqus 物理标签
+### 一条扫描序列如何转化为可靠的 Abaqus 物理标签
 
 要把有限元结果当作机器学习的训练标签，四个环节必须严格对齐：案例身份、几何模型、载荷时序与指标定义。在可变轨道数原生系列中，每种轨道数都从独立的基准 CAE 与脚本出发，按排列次序将对应的物理分区映射到各个加热步。当 $N$ 取 12、16、24、40 时，二维试条长度依次为 28、36、52、84 mm（厚度均为 3 mm），网格规模相应为 336、432、624、1,008 个 CPE4T 耦合单元——换一个 $N$，不仅输入长度变了，底层物理试件的几何尺度也随之改变。 [原生案例生成器](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/generate_probe60_from_sanity_base_nogui.py) · [模型及支承](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
 
@@ -201,9 +232,9 @@ $$
 
 <a name="search"></a>
 
-## 固定 N（N32）：找准物理排序目标，发现非直观低变形序列
+### 固定 N（N32）：找准物理排序目标，发现非直观低变形序列
 
-### 工程规则、图模型与关键的标签修正
+#### 工程规则、图模型与关键的标签修正
 
 在固定 32 轨的同一物理模型上，不同算法与经典工程规则得以正面较量。经典基线包括逐行扫描（raster）、奇偶交错（odd–even）、中心向外（center-out）、边缘向内（edge-in）与贪心最大最小间距（greedy maximin）；我们同时设计了启发式策略 Method C，按空间间隔、近期受热邻轨与全局分散度为剩余合法轨道打分。对比既覆盖完整 32 轨，也延伸到完全一致的活动掩码（直接裁切既有排列与在剩余轨道上重跑规则会得到不同结果）。 [Stage 2 归档总结](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md) · [关键结果表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv)
 
@@ -213,7 +244,7 @@ $$
 - 在学习路线上，我们并行探索了两类建模方式：面向完整序列筛选的图回归与成对排序（如 Run44 中以均方误差回归教师指标的均值池化 GCN、GraphSAGE，以及学习候选优劣 logits 的成对 GraphSAGE），以及面向逐步决策的前缀模仿（由专家前缀预测下一轨，但自主生成时早期偏差会逐级放大）。
 - 当 Run32 的 20 条入选序列在代理分与教师内部分之间的 Spearman 相关仅为 **0.0301** 时，团队没有盲目加大数据，而是回查了标签提取脚本。后续 Run59a 的标签核查发现早期位移分数含有位移模量。在该次核查中，旧 `predicted-U` 与纯净竖向分量 `pure U2` 的 Spearman 相关竟然低至 **−0.4121**。改用修正标签重训后，历史验证相关性跃升至 **0.9286**。正是在这次关键修正后的候选生成与教师评价中，Run63 的 `RLU2M_A28_V01` 达到了 **47.092337 µm**。 [归档实现与案例来源](docs/METHOD_LINEAGE.md) · [Stage 2 归档总结](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md) · [关键结果表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv)
 
-### N32 教师评价标准与核心结果
+#### N32 教师评价标准与核心结果
 
 修正后的 Stage 2 评价体系以 **pure U2**（参考区域 $x\geq 0.004$ m 内终冷节点竖向位移 U2 的极差）为核心目标，以 `PEEQ` 的 P99 分位作为塑性护栏，并跟踪无量纲顶带拉伸主应力指标 `SurfaceT`（由归一化分位数与超限占比构成）。
 
@@ -235,7 +266,7 @@ $$
 
 <a name="learning"></a>
 
-## 可变 N：从主动学习代理、图模型、模仿学习到 PPO
+### 可变 N：从主动学习代理、图模型、模仿学习到 PPO
 
 走出固定 N32 后，轨道数 $N$ 与试件物理长度同步变化。Stage 3 为 N12、N16、N24、N40 分别建立了原生有限元教师，并在 Probe60 中为每种轨道数分配 15 条初始排列。我们围绕“有限 Abaqus 预算下的搜索效率”比较了几类方法。对于完整排列回归器，用留一 N 排序相关性检验跨规模迁移，用 top-k 重合数检验池内头部找回能力：
 
@@ -246,14 +277,14 @@ $$
 [![对比基于规则的选轨、整条排列回归、条件前缀模仿和终端奖励策略训练。](assets/research-methods/light/algorithms.svg#gh-light-mode-only)](assets/research-methods/light/algorithms.svg#gh-light-mode-only)
 [![对比基于规则的选轨、整条排列回归、条件前缀模仿和终端奖励策略训练。](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)
 
-### MaskablePPO 的环境设计与终端代理奖励
+#### MaskablePPO 的环境设计与终端代理奖励
 
 为了检验强化学习能否跨 $N$ 端到端生成完整序列并接受有限元验证，Stage 3 附录构建了专用的排列决策 `MaskablePPO` 流水线：
 
 - **状态表示与稀疏终端奖励（v01）**：观测统一填充到 483 维（归一化的 $N$、步数、上一步轨道，40 个已访问标志、40 个合法标志以及 40 个轨道槽各 10 维特征）。动作掩码屏蔽重复与填充槽位，显式非法动作以 −100 终止。所有合法但未完成的中间步奖励为 **0**；序列完成后由监督回归器给出截断后的终端奖励，v01 训练记录累计 200,352 步、4,394 个已记录回合。一个有意思的结构线索在于：同一 $N$ 下，合法前缀 `(0, 1, 2)` 与 `(1, 0, 2)` 向策略呈现的观测向量完全相同，而终端评分器仍能读到完整先后顺序——这为后续引入真正编码时序历史的策略网络提供了明确切入点。 [排列环境](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_scan_order_env.py) · [终端奖励实现](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_surrogate_env_wrapper.py)
 - **多目标排名奖励与迭代（v01 → v03）**：v01 先将各教师物理量按同 $N$ 名次转化为越大越好的分数，构造 `reward_lex_u2_peeq_surfacet`（U2 分 + 0.1 × PEEQ 分 + 0.01 × 拉伸分，次项仍可能微调标量次序），按验证排序相关性选定 `HistGradientBoostingRegressor` 作为代理评价器。随后 v02 针对 N24 和 N40 开展固定 $N$ 训练；v03 构造带 top-k 奖励的词典序目标与基于历史百分位的软惩罚门控（作为训练偏好而非硬性工程准入）。三批各 32 例求解后，再从已有策略检查点的 rollouts 中精选 224 条送算，凑齐 320 例实测 PPO 评估池，在 Stage W 中统一按实测 `(U2, PEEQ, SurfaceT)` 升序元组排名。 [v01 排名目标](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [回归器选择](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/surrogate_reward_model/reports/surrogate_reward_model_selection_audit.json) · [训练记录](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_training/reports/ppo_training_summary.json) · [固定 N 训练](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/ppo_training_v02/v02_ppo_training_summary.json) · [v03 目标与门控](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/scripts/stageP_v03_prepare_teacher_dataset.py) · [扩展批次筛选](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_expansion_224_to_320/scripts/stageT_select_final_expansion_224_candidates.py) · [Stage W 排名](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py)
 
-### 872 例原生教师与 PPO 实测对照
+#### 872 例原生教师与 PPO 实测对照
 
 在四个原生轨道数上，原生教师统一测量终冷全域节点 `U2` 极差、最大 `PEEQ` 以及全场应力换算得到的拉伸代理量 `SurfaceT`（以应力单位报告，不设几何表面筛选；比较严格限定在同一 $N$ 与同一指标下，另有 **332 条历史 N32** 按 Stage 2 标准单列）。Run78 归档了原生 **combined552**，加上 PPO 附录的 320 例教师实测，共计 872 条有限元评价，对应 **862 种不同的 `(N, order)` 组合**。
 
@@ -274,7 +305,7 @@ $$
 
 <a name="fea"></a>
 
-## 物理建模与数值可靠性：教师模型能走多远？
+### 物理建模与数值可靠性：教师模型能走多远？
 
 优化器只能发掘物理教师所编码的力学世界。Stage 2–3 的教师模型通过向预分区基体施加时序体热载来模拟扫描；在进一步解释物理机制之前，Stage 4 正面回答了两个建模问题：**能否把真实的新增材料沉积（单元激活）引入教师模型？当前预分区教师对支承条件、热边界和时间步长有多敏感？**
 
@@ -306,13 +337,17 @@ ALE 只把中止推迟了两步，所试自动稳定化设置反而让求解提�
 [![同网格两种排列在 RES0、RES1、RES2 下的 FEA 数据；时间分辨率影响形貌幅值。](assets/research-portal/light/time-resolution.svg#gh-light-mode-only)](assets/research-portal/light/time-resolution.svg#gh-light-mode-only)
 [![同网格两种排列在 RES0、RES1、RES2 下的 FEA 数据；时间分辨率影响形貌幅值。](assets/research-portal/dark/time-resolution.svg#gh-dark-mode-only)](assets/research-portal/dark/time-resolution.svg#gh-dark-mode-only)
 
+<a name="analysis"></a>
+
+## 05 · 科学分析与机制发现
+
 <a name="discoveries"></a>
 
-## 科学发现：扫描历史究竟在材料里留下了什么？
+### 科学发现：扫描历史究竟在材料里留下了什么？
 
 位移极差排名能指出哪条路径“更平”，却抹去了翘曲的方向，也说不清背后是哪一分量在起主导作用。Stage 5 回到保存的节点位移与积分点应变场，以**时间反序、空间镜像和单对局部交换**作为受控探针，逐步拆解扫描历史决定终冷形貌的物理链条。
 
-### 从 1,228 条历史算例到受控对称测试
+#### 从 1,228 条历史算例到受控对称测试
 
 在正式进入 AgentHub 多角色协作前，五个 Pre-Hub 研究单元先把问题收束到了要害。我们首先汇总历史底边数据库：共收录 **1,368 条 ODB** 与 165,450 条节点观测，经空间筛选保留 1,311 条轮廓，完整排列筛选后形成 **1,228 例**数据集（872 例原生可变 N、351 例辅助 N32、5 例背景 N64）。沿着这条线索：
 
@@ -326,7 +361,7 @@ Run005 在 N40 上以底边最大 $|U2|$ 为目标的测试再次印证了纯几
 [![Stage 5 机制演变：历史底边库、描述符失效、受控场对照与双交换研究。](assets/research-portal/light/timeline.svg#gh-light-mode-only)](assets/research-portal/light/timeline.svg#gh-light-mode-only)
 [![Stage 5 机制演变：历史底边库、描述符失效、受控场对照与双交换研究。](assets/research-portal/dark/timeline.svg#gh-dark-mode-only)](assets/research-portal/dark/timeline.svg#gh-dark-mode-only)
 
-### 时间反序 vs 空间镜像：把“时间箭头”分离出来
+#### 时间反序 vs 空间镜像：把“时间箭头”分离出来
 
 在 Run006 中，我们对 N40 `pilot/RES0` 的基准序列 $A$ 施加两种纯粹的对称操作——时间反序 $R$、左右空间镜像 $M$ 以及二者复合 $MR$：
 
@@ -352,7 +387,7 @@ $$
 [![Run006 四种实际排列的 FEA 对照；A/M 和 R/MR 分别有相同弯曲振幅，U2 极差度量另一项响应。](assets/research-portal/light/reversal-results.svg#gh-light-mode-only)](assets/research-portal/light/reversal-results.svg#gh-light-mode-only)
 [![Run006 四种实际排列的 FEA 对照；A/M 和 R/MR 分别有相同弯曲振幅，U2 极差度量另一项响应。](assets/research-portal/dark/reversal-results.svg#gh-dark-mode-only)](assets/research-portal/dark/reversal-results.svg#gh-dark-mode-only)
 
-### 方向塑性应变 PE11：弯曲的符号从何而来？
+#### 方向塑性应变 PE11：弯曲的符号从何而来？
 
 要解释弯曲方向，必须跳出标量等效应变 `PEEQ`。`PEEQ` 只累加塑性变形的大小，抹去了轴向拉压符号；轴向塑性应变 `PE11` 则完整保留了沿试件长轴（1 轴）的伸长与收缩（横向 `PE22`、剪切 `PE12` 与残余应力 `S11` 刻画其余维度）。更重要的是，相同的轴向塑性收缩落在截面上侧还是下侧，对应的厚度力臂符号截然相反——因此两个 `PEEQ` 相近的算例，完全可能呈现方向相反或幅值悬殊的弯曲。
 
@@ -372,9 +407,9 @@ $$
 
 <a name="model"></a>
 
-## 从 PE11 到有符号弯曲：力学推导与全集检验
+### 从 PE11 到有符号弯曲：力学推导与全集检验
 
-### 同时度量弯曲的方向与非弯曲残差
+#### 同时度量弯曲的方向与非弯曲残差
 
 为了同时捕捉翘曲方向与高阶局部波纹，我们从终冷末帧读取参考 $y$ 最小的 169 个底边节点（沿板长 1 轴按参考 $x$ 排序，2 轴沿厚度方向，记 $u_a=U2_a$ ）。由未变形跨度 $L_b$ 与两端位移构造弦线 $c_a$ 扣除刚体平移与倾斜，再将剩余挠度投影到两端为零、跨中为一的抛物线模态 $\phi_a$ 上：
 
@@ -396,7 +431,7 @@ $$
 [![G1_B0 计算底边、参考线、端点弦、拟合形状及单点残差。跨中模态振幅为 +12.039 µm，非弯曲 RMS 为 26.781 µm。](assets/research-portal/light/bow-definition.svg#gh-light-mode-only)](assets/research-portal/light/bow-definition.svg#gh-light-mode-only)
 [![G1_B0 计算底边、参考线、端点弦、拟合形状及单点残差。跨中模态振幅为 +12.039 µm，非弯曲 RMS 为 26.781 µm。](assets/research-portal/dark/bow-definition.svg#gh-dark-mode-only)](assets/research-portal/dark/bow-definition.svg#gh-dark-mode-only)
 
-### 在参考截面上积分原生塑性应变
+#### 在参考截面上积分原生塑性应变
 
 我们直接读取全部 4,032 个原生积分点的 `PE11`（避免单元平均抹平厚度方向梯度），由参考网格 Jacobian 给出各点面积权 $w_{0,i}$，以面积加权质心定义厚度力臂 $z_i$，按单位面外宽度计算矩形截面惯性矩 $I$（底边弯曲保留 ODB 节点坐标精度，场积分保留输入网格精度）：
 
@@ -428,7 +463,7 @@ $$
 
 [力学解释及假设](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/PHENOMENOLOGICAL_MODEL.md) · [关系定义及单位](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/evidence/frozen-protocols/FROZEN_STATE_RELATION_AND_EVALUATION.md) · [32 例原生积分结果](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_native_reduction.csv)
 
-### 跨四种扫描背景的 28 例受控检验
+#### 跨四种扫描背景的 28 例受控检验
 
 在主关系中将斜率固定为 1，为每种扫描背景锚定一条已知有限元基线 $(b_0, C_0)$ 以吸收基线偏置，便可直接由变体实际终态 FEA 塑性场的投影 $C_s$ 估计其弯曲变化：
 
@@ -468,7 +503,7 @@ Run009 覆盖四种典型背景——`G1`（时间反序参照）、`G2`（逐�
 
 <a name="history"></a>
 
-## 非加和性与时空抵消：两次局部改动为何不能简单相加？
+### 非加和性与时空抵消：两次局部改动为何不能简单相加？
 
 如果两项局部扫描交换在空间上互不重叠，把它们同时放进同一条序列，产生的弯曲变化是不是等于两次单独改动的简单相加？Run010 回读了 Run009 的完整历程，在每种背景内将基线 `B0`、两次单交换与对应双交换组成四元对照（`S1/S2 → C12`，`S3/S4 → C34`；同背景两组共享 `B0`），定量计算弯曲与 `C11` 的二阶交互项：
 
@@ -513,7 +548,7 @@ $$
 
 <a name="trade"></a>
 
-## 终冷状态的工程权衡
+### 终冷状态的工程权衡
 
 在实际工艺决策中，单一的变形指标无法覆盖所有工程关注点。`G1` 背景下的三条代表序列直观呈现了不同指标之间的权衡：
 
@@ -531,7 +566,7 @@ $$
 
 <a name="agents"></a>
 
-## 多智能体科研协作与十个 Run 的探索轨迹
+### 多智能体科研协作与十个 Run 的探索轨迹
 
 Stage 5 在推进力学发现的同时，也实践了一套**多智能体参与科研全流程**的工作方式。团队搭建了基于 SQLite 任务记录的协作系统 **AgentHub**，用来管理父子任务、文件交接与事前约定的评分规则：
 
@@ -564,9 +599,13 @@ Stage 5 在推进力学发现的同时，也实践了一套**多智能体参与�
 
 已发布的正式科研 Run 截至 Run010；随后的 11 月 1 日工作流复盘与 11 月 11 日科研交接记录归档在研究历史文档中。 [研究历史](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/RESEARCH_HISTORY.md)
 
+<a name="evidence"></a>
+
+## 06 · 科研证据与可复现性
+
 <a name="contributions"></a>
 
-## 全项目贡献总结与研究路径回溯
+### 全项目贡献总结与研究路径回溯
 
 回顾五个阶段，这项工作在工程优化、计算力学与智能体科研三个维度形成了连贯沉淀：
 
@@ -580,9 +619,9 @@ Stage 5 在推进力学发现的同时，也实践了一套**多智能体参与�
 
 不同背景的读者可以沿三条线索快速进入项目源码与数据：关注强化学习与奖励设计，可从条带环境、训练快照和奖励分项表切入，在统一掩码下复现策略行为；关注工程扫描优化，可按 N32 修正位移表与 Stage 3 原生/PPO 合并池查验每一条序列的实测 `U2`、`PEEQ` 与 `SurfaceT`；关注力学机制，则可直接从 Stage 5 的同一 N40 背景基线与扰动场出发，重现 4,032 点积分、28 例残差与 8 组双交换时空分解。 [策略对照与训练快照](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md) · [奖励分项表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_terms_contribution_summary.csv) · [关键结果表](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Stage W 排名](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py) · [Stage 5 复算](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/REPRODUCIBILITY.md) · [方法与来源登记](docs/METHOD_LINEAGE.md)
 
-<a name="evidence"></a>
+<a name="open-data"></a>
 
-## 开放数据、研究索引与一键复算
+### 开放数据、研究索引与一键复算
 
 Stage 5 发布包系统整理了 **395 条科研证据记录**（其中 **193 条公开条目指向 178 个不同文件**），索引了 **24 项科研声明**、**94 份数值 CSV**、165,450 条历史底边节点观测、32 份终态场数据以及 14 组原生明暗主题科研图（连同本门户图表共计 30 组明暗主题图；各统计数对应不同实体单位，如端点与区域表复用同一批核心算例）。体积庞大的原始 Abaqus ODB/CAE 文件及 Stage 2–4 私有资产未直接存放在 Git 中，公开清单保留了它们的身份、校验哈希及获取说明。 [公开清单](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/PUBLIC_EVIDENCE_MANIFEST.csv) · [获取条件](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/DATA_AVAILABILITY.md)
 
@@ -604,7 +643,7 @@ python scripts/reproduce/recompute.py
 
 <a name="navigation"></a>
 
-## 仓库导航、论文与引用
+### 仓库导航、论文与引用
 
 | 正式分支 | 研究范围 | 固定提交或历史入口 |
 |---|---|---|
@@ -614,7 +653,7 @@ python scripts/reproduce/recompute.py
 | [stage4/physical-modelling-and-diagnostics](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | 材料沉积激活与数值稳定性诊断 | [91ef518](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/91ef518086cdbea3864b6653285f52b98dcd2d25) |
 | [stage5/agentic-scientific-discovery](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | 力学机制、状态–形貌关系与多智能体科研 | [dd89170](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/dd891702fc17ad15ac5579857797bfaa71bb4fc5) |
 
-### 衍生开源架构与工具
+#### 衍生开源架构与工具
 
 本项目在推进过程中孵化出两套独立开源的工程与科研基础设施：
 
@@ -623,16 +662,17 @@ python scripts/reproduce/recompute.py
 | [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) | 最初为本项目编写的底层 Abaqus 作业执行器，现已发展为支持 GUI、CLI 与 MCP 接口的轻量级 Abaqus 执行平台，并作为执行层并入 VeriCAE。 |
 | [VeriCAE](https://github.com/BrunelXian/VeriCAE) | 从本项目 Stage 5 的多智能体协作与独立验证架构（AgentHub）演化而来的通用 CAE 智能体科研框架，将目标驱动的科学探索推广至更广泛的数值仿真任务。 |
 
-### 论文与引用
+#### 论文与引用
 
 相关学术论文正在撰写中。若需引用本仓库的具体数值或方法，请注明仓库地址、对应阶段提交哈希、Run/案例编号及数据文件。本项目的核心学术贡献包含两方面：在激光增材制造力学上，揭示了扫描顺序、方向塑性应变场、终冷弯曲与非加和过程交互之间的定量联系；在科研方法论上，实践了结合事前约定、独立角色检验与反例驱动迭代的透明研究范式。正式论文题名、作者、期刊及 DOI 将在发表后同步更新。 [论文状态](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/PUBLICATION_STATUS.md)
 
-<a name="experiments"></a>
+<a name="experiments"></a><a name="实物验证与后续研究方向"></a>
 
-## 实物验证与后续研究方向
+## 07 · 实验验证与未来研究
 
-上述全部结论均来自系统的热机械有限元研究，下一步的核心工作是将这些数值预测推向实物加工与实验检验：
+本项目已由前期的热机械有限元计算推进至实验验证阶段，各阶段进展与后续测量计划如下：
 
-- **对照实验设计**：在真实激光增材制造工艺中对比工程基线、学习优化路径与时间反序路径的终冷翘曲差异，并检验匹配的局部单交换与双交换在实测条件下是否保持一致的弯曲变化方向。
-- **全流程测量同步**：精确记录实际热输入历史、装夹状态与卸载释放时刻；采用与模拟完全一致的端点弦线定义测量冷却后试件全轮廓，同时获取有符号弯曲与非弯曲残差，并结合带空间与深度定位的方向残余应力测试。
-- **跨工况拓展与场预测**：单靠表面轮廓难以反演内部 4,032 个积分点的塑性应变，后续计划将可测表面量与高保真标定模型结合以量化材料和支承不确定性，并逐步拓展激光功率、冷却间隔、试件厚度与装夹形式，检验双尺度扫描思路与 `C11` 关系的更广适用域。具体实验方案与样本量正在规划中。 [实验记录及状态](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/experiments/README.md)
+- **2026年4–6月 — 已完成（Completed）**：双层 FEA 教师架构与强化学习探索（布鲁内尔大学、中国科学院自动化研究所）。
+- **2026年9月 — 研究里程碑（Research Milestone）**：智能体辅助科学发现，建立终态方向塑性应变场与终冷弯曲的定量联系（布鲁内尔大学）。
+- **2026年6月至今 — 进行中（In Progress｜实验验证）**：与**清华大学**合作，激光增材制造实验目前正在进行中，用于检验数值预测结果以及智能体辅助研究提出的物理机制。实验重点围绕工程基线、学习优化路径、时间反序路径与匹配局部交换的终冷翘曲对照展开，同步记录实际热输入历史、装夹与释放状态，并采用与模拟一致的端点弦线方法测量冷却后试件轮廓的有符号弯曲与非弯曲残差。当前实验仍在进行中，尚未完成最终验证，本仓库暂不公布实验结果、样本数量或实测数据。
+- **未来工作 — 计划中（Planned｜残余应力测量）**：拟与**英国 ISIS 中子与缪子源（ISIS Neutron and Muon Source, UK）**及**东莞材料基因高等理工研究院（CEAM, Dongguan）**开展合作，计划利用中子衍射测量材料内部的残余应力分布，以进一步评估数值预测结果，并将可测表面/内部物理量与标定模型结合，逐步拓展功率、冷却间隔、试件厚度与装夹形式以检验双尺度扫描思路与 `C11` 关系的更广适用域。该测量及合作目前处于计划阶段，不暗示已获得正式机时、完成测量或获得实验审批。 [实验记录及状态](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/experiments/README.md)

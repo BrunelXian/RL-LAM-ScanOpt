@@ -6,8 +6,6 @@
 
 *From reinforcement learning and a two-level FEA teacher architecture to agent-led discovery of the quantitative link between directional plastic strain and cooled bow.*
 
-**English** · [简体中文](README.zh-CN.md)
-
 [![Stages — 1 to 5](https://img.shields.io/badge/Stages-1%20to%205-237468)](#evolution)
 [![Architecture — Two-Level FEA Teacher](https://img.shields.io/badge/Architecture-Two--Level%20FEA%20Teacher-386597)](#bilevel)
 [![Methods — RL · Surrogate · GNN](https://img.shields.io/badge/Methods-RL%20%C2%B7%20Surrogate%20%C2%B7%20GNN-70599C)](#learning)
@@ -18,7 +16,9 @@
 [![Solver — Abaqus 2024](https://img.shields.io/badge/Solver-Abaqus%202024-75612A)](#fea)
 [![Evidence — 24 Claims · 94 CSVs](https://img.shields.io/badge/Evidence-24%20Claims%20%C2%B7%2094%20CSVs-96536E)](#evidence)
 
-[Key findings](#findings) · [Research index](docs/RESEARCH_INDEX.md) · [Methods and source register](docs/METHOD_LINEAGE.md) · [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) · [VeriCAE](https://github.com/BrunelXian/VeriCAE)
+**English** · [简体中文](README.zh-CN.md)
+
+[Research Index](docs/RESEARCH_INDEX.md) · [Methods & Source Register](docs/METHOD_LINEAGE.md) · [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) · [VeriCAE](https://github.com/BrunelXian/VeriCAE)
 
 </div>
 
@@ -26,13 +26,27 @@
 
 In laser additive manufacturing (LAM), holding geometry, material, and total energy input constant still leaves a powerful degree of freedom: the order in which the laser visits each track. Changing that order alone can reshape both residual stress and cooled distortion. **RL-LAM-ScanOpt** documents a five-stage research programme that starts with an RL scan-planning environment, introduces a two-level Abaqus FEA teacher architecture, scales across variable track counts and learned generators, probes the numerical limits of physical modelling, and—through multi-agent collaboration—links scan history quantitatively to cooled bow via the directional plastic-strain field.
 
-<a name="findings"></a>
+**Contents**
 
-## Key Research Findings
+[01 Key Findings](#findings) · [02 Research Timeline](#timeline) · [03 Technical Evolution](#evolution) · [04 Methodology](#methodology)<br>
+[05 Scientific Analysis](#analysis) · [06 Evidence & Reproducibility](#evidence) · [07 Experimental Validation](#experiments)
+
+<details>
+<summary>Detailed technical navigation</summary>
+
+- **04 · Research Methodology:** [Motivation & Core Questions](#question) · [RL Environment](#environment) · [Reward Diagnostics](#reward) · [Two-Level Architecture](#bilevel) · [Abaqus Teacher Labels](#teacher) · [Fixed-N Optimisation (N32)](#search) · [Variable-N, Surrogates, GNN & PPO](#learning) · [Physical Modelling & Numerical Reliability](#fea)
+- **05 · Scientific Analysis & Discovery:** [Scanning History & Physical Mechanisms](#discoveries) · [PE11, C11 Derivation & Residuals](#model) · [Non-Additivity & Spatio-Temporal Cancellation](#history) · [Engineering Trade-Offs](#trade) · [Multi-Agent Research & AgentHub Runs](#agents)
+- **06 · Evidence & Reproducibility:** [Project Contributions](#contributions) · [Open Data, Index & Reproduction](#open-data) · [Repository Navigation, Ecosystem & Citation](#navigation)
+
+</details>
+
+<a name="findings"></a><a name="key-research-findings"></a>
+
+## 01 · Key Research Findings
 
 ### Part I · Engineering Intelligence
 
-#### 1. Let reinforcement learning explore; let finite elements decide
+#### F01 · Let reinforcement learning explore; let finite elements decide
 
 <p align="center">
   <a href="assets/research-contributions/final/en/figure-01-fea-teacher/figure.svg"><img src="assets/research-contributions/final/en/figure-01-fea-teacher/figure.svg" width="840" alt="Two-level FEA teacher architecture: reinforcement learning policies and heuristics propose scan orders, a surrogate teacher ranks candidates cheaply, and Abaqus evaluates selected batches through final cooling to feed displacement, plastic-strain, and residual tensile-stress labels back into the next round."></a>
@@ -40,7 +54,7 @@ In laser additive manufacturing (LAM), holding geometry, material, and total ene
 
 A thermo-mechanical finite element analysis (FEA) must integrate every heating pass through final cooling, making it far too costly to run inside each step of an RL training loop. The project resolves this tension with a two-level FEA teacher architecture: an inner loop of policies, engineering heuristics, and surrogates screens candidates rapidly across the factorial search space, while an outer loop sends only high-value batches to Abaqus for full cooled displacement, plastic-strain, and tensile-stress labels. In the variable-N phase, within-N teacher rankings also trained a surrogate reward model so PPO received physics-grounded terminal feedback on complete sequences. This division of labour carried the workflow from fixed 32-track plates to native 12-, 16-, 24-, and 40-track models. [Teacher-derived reward targets](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [How the two levels interact](#bilevel)
 
-#### 2. High-performing process strategies do not always match engineers’ first intuition
+#### F02 · High-performing process strategies do not always match engineers’ first intuition
 
 <p align="center">
   <a href="assets/research-contributions/final/en/figure-02-process-strategy/figure.svg"><img src="assets/research-contributions/final/en/figure-02-process-strategy/figure.svg" width="840" alt="N32 process strategy comparison: the best learning-assisted candidate keeps odd–even grouping while doubling back within odd tracks, achieving a 47.09 µm cooled reference-region vertical displacement range compared with 99.72 µm for odd–even interlacing."></a>
@@ -48,7 +62,7 @@ A thermo-mechanical finite element analysis (FEA) must integrate every heating p
 
 Hand-designed scan patterns tend to favour clean symmetry, yet learning-assisted search guided by FEA feedback uncovered effective sequences that are far less obvious. On the fixed N32 model, the best evaluated candidate, `RLU2M_A28_V01`, kept odd–even grouping globally but doubled back locally within a group (23 → 29 → 27 → 25 → 31). Solved to final cooling in Abaqus, it brought the vertical displacement range in the reference region down to **47.09 µm**—less than half the **99.72 µm** achieved by odd–even interlacing, the strongest measured engineering rule. As the best FEA results from 234 GNN/RL-family proposals and nine labelled engineering baselines respectively, these runs illustrate what data-driven candidate generation can uncover when paired with selective physical evaluation. [Fixed-N teacher comparison](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Archived N32 orders](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_78_final_evidence_freeze_package/FROZEN_stage3_combined552_plus_N32_teacher_dataset.csv)
 
-#### 3. Agent-led scientific discovery
+#### F03 · Agent-led scientific discovery
 
 <p align="center">
   <a href="assets/research-contributions/final/en/figure-03-agentic-discovery/figure.svg"><img src="assets/research-contributions/final/en/figure-03-agentic-discovery/figure.svg" width="840" alt="Agent-led scientific discovery workflow: the human researcher sets objectives, budgets, and solve authorisation while AgentHub roles propose hypotheses, run controlled comparisons, and independently check fields, turning the Run008 counterexample into Run009's test of terminal plastic-strain fields across four backgrounds."></a>
@@ -58,7 +72,7 @@ In Run008, three local track swaps each shifted the first altered scan event's s
 
 ### Part II · LAM Scientific Findings
 
-#### 4. A scan order can reduce both distortion and residual tensile stress
+#### F04 · A scan order can reduce both distortion and residual tensile stress
 
 <p align="center">
   <a href="assets/research-contributions/final/en/figure-04-distortion-stress/figure.svg"><img src="assets/research-contributions/final/en/figure-04-distortion-stress/figure.svg" width="840" alt="Joint reduction of distortion and residual tensile stress on the N40 raster baseline: swapping two track pairs yields G2_C12, lowering global U2 range from 1,446.41 to 1,283.15 µm and bottom-edge peak tensile S11 from 6.23 to 2.93 MPa."></a>
@@ -66,7 +80,7 @@ In Run008, three local track swaps each shifted the first altered scan event's s
 
 Because scan order sets the thermal and mechanical state each region carries when nearby heat arrives, reordering tracks can improve distortion and residual stress together. Starting from the N40 raster baseline, swapping just two track pairs (`G2_B0 → G2_C12`) cut the cooled global vertical displacement range from **1,446.41 to 1,283.15 µm** while lowering the bottom-edge peak axial tensile stress (S11) from **6.23 to 2.93 MPa**. Across 28 controlled variants spanning four starting patterns, 10 improved all three metrics simultaneously relative to their own baseline—global U2 range, bottom-edge peak tension, and bottom-edge tensile-stress integral—highlighting real multi-objective headroom in scan planning. [Matched engineering results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all32_engineering_tradeoffs.csv)
 
-#### 5. Disperse heat input globally; tune scan continuity locally
+#### F05 · Disperse heat input globally; tune scan continuity locally
 
 <p align="center">
   <a href="assets/research-contributions/final/en/figure-05-two-scale-principle/figure.svg"><img src="assets/research-contributions/final/en/figure-05-two-scale-principle/figure.svg" width="840" alt="Two-scale scan design schematic: rotating visits across regions at the whole-plate scale limits global heat build-up while tuning continuity among neighbouring tracks at the local scale; Method C beat raster on five of six matched masks."></a>
@@ -74,7 +88,7 @@ Because scan order sets the thermal and mechanical state each region carries whe
 
 Conventional strategies pull toward simple extremes: raster builds heat along consecutive neighbours, random ordering leaves timing to chance, and pure longest-jump rules maximise separation alone. Across algorithm development and large-scale analysis, a two-scale design hypothesis took shape: **spread heat across the part at the macro scale to limit bulk thermal build-up, while tuning local continuity and grouping among neighbouring passes**. Method C, which balances spatial dispersion against recently heated neighbours, beat raster on five of six matched masks. Analysis of 1,228 archived simulations further partially supported an interaction between dispersion and grouping at some track counts. The same data also showed why larger jumps alone do not consistently yield lower distortion. [Two-scale hypothesis tests](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/hypothesis_decision_table.csv) · [Method C comparisons](#search)
 
-#### 6. Quantitatively reconstruct the final bow from plastic memory
+#### F06 · Quantitatively reconstruct the final bow from plastic memory
 
 <p align="center">
   <a href="assets/research-contributions/final/en/figure-06-plastic-memory-bow/figure.svg"><img src="assets/research-contributions/final/en/figure-06-plastic-memory-bow/figure.svg" width="840" alt="Quantitative reconstruction of cooled signed bow from terminal axial plastic strain PE11 via spatial weighting C11: reversing N40 scan order cuts bow from +147.81 to +12.04 µm, ΔC11 matches ΔBow sign in 28/28 perturbations with 3.36 µm MAE, and double swaps reveal spatio-temporal cancellation."></a>
@@ -85,9 +99,24 @@ In the N40 reference case, running the exact same scan sequence backwards in tim
 [![Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)](assets/research-portal/light/delta-scatter.svg#gh-light-mode-only)
 [![Four N40 backgrounds, 28 variants. Changes in bow versus changes in C11 lie close to the unit-slope reference. Either sign of change counts for direction agreement.](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)](assets/research-portal/dark/delta-scatter.svg#gh-dark-mode-only)
 
-<a name="evolution"></a>
+<a name="timeline"></a>
 
-## How the Research Evolved Across Five Stages
+## 02 · Research Timeline
+
+<p align="center">
+  <a href="assets/research-timeline/research_timeline_en.svg"><img src="assets/research-timeline/research_timeline_en.svg" width="840" alt="RL-LAM-ScanOpt Research Evolution and International Collaboration timeline: April–June 2026 (Completed) Two-Level FEA Teacher Architecture and Reinforcement Learning Exploration with Brunel University of London and Institute of Automation, Chinese Academy of Sciences; September 2026 (Research Milestone) Agent-Assisted Scientific Discovery at Brunel University of London; June 2026 – Present (In Progress) laser additive manufacturing experimental validation with Tsinghua University; Future Work (Planned) proposed neutron diffraction residual stress measurements with ISIS Neutron and Muon Source, UK, and CEAM, Dongguan."></a>
+</p>
+<!-- AGENT-READABLE DIAGRAM SUMMARY: RL-LAM-ScanOpt Research Evolution & International Collaboration Timeline (V2.5)
+- April–June 2026 | Completed | Two-Level FEA Teacher Architecture: Developed a two-level FEA teacher architecture combining surrogate-based screening with high-fidelity thermo-mechanical simulations for physics-based evaluation and learning feedback. Institutions: Brunel University of London; Institute of Automation, Chinese Academy of Sciences.
+- April–June 2026 | Completed | Reinforcement Learning Exploration: Explored laser scanning strategies through reinforcement learning and compared their performance against conventional engineering strategies across different track counts. Institutions: Brunel University of London; Institute of Automation, Chinese Academy of Sciences.
+- September 2026 | Research Milestone | Agent-Assisted Scientific Discovery: Investigated how directional plastic strain quantitatively connects laser scanning history to residual distortion through agent-assisted scientific reasoning. Primary institution: Brunel University of London.
+- June 2026 – Present | In Progress | Experimental Validation: Laser additive manufacturing experiments are currently under way to test numerical predictions and the physical mechanisms identified through agent-assisted scientific discovery (ongoing; validation is not yet completed and no experimental measurements are reported here). Institution: Tsinghua University.
+- Future Work | Planned | Residual Stress Measurement: Planned neutron diffraction measurements to investigate internal residual stress distributions and further assess numerical predictions (proposed collaboration; no formal beamtime or experimental approval is implied). Proposed collaboration: ISIS Neutron and Muon Source, UK; CEAM, Dongguan.
+-->
+
+<a name="evolution"></a><a name="how-the-research-evolved-across-five-stages"></a>
+
+## 03 · Technical Evolution
 
 This repository traces an evolving scientific investigation rather than a single static benchmark. We started in a fast thermal-memory grid to test whether reinforcement learning could learn heat-aware paths. When reward decomposition revealed that high proxy scores still clustered heat, the work pivoted to an Abaqus FEA teacher at fixed N32, then scaled across four native track counts to test active-learning surrogates, graph models, imitation learning, and MaskablePPO against physical feedback. Stage 4 examined the numerical boundaries of material activation, fixtures, and time-step sensitivity before Stage 5 shifted from *finding* low-distortion paths to *explaining* them—combining controlled perturbations with agentic collaboration to link directional plastic strain quantitatively to cooled shape.
 
@@ -102,11 +131,13 @@ This repository traces an evolving scientific investigation rather than a single
 | [Stage 4 · Physical modelling](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | Can element activation replace prescribed heating of pre-existing partitions? Full 32-drop activation stalled numerically, turning supports and time resolution into focused diagnostic studies. | Single-drop deposition, four-arm solver interventions, and paired N24 support analysis. |
 | [Stage 5 · Scientific discovery](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | How does scan history govern cooled bow? Time reversal, reflection, and double swaps uncovered the quantitative `PE11`–`C11`–bow relation and large spatio-temporal cancellation. | Historical database mining, controlled field contrasts, and AgentHub multi-role collaboration. |
 
-[Key findings](#findings) · [Question](#question) · [History](#evolution) · [RL environment](#environment) · [Reward diagnostics](#reward) · [Two-level search](#bilevel) · [Building teacher labels](#teacher) · [Fixed N](#search) · [Variable N and PPO](#learning) · [Model reliability](#fea) · [Mechanisms](#discoveries) · [Equations and residuals](#model) · [History dependence](#history) · [Engineering metrics](#trade) · [AgentHub](#agents) · [Contributions and reproduction](#contributions) · [Data](#evidence) · [Citation](#navigation) · [Experiments](#experiments)
+<a name="methodology"></a>
+
+## 04 · Research Methodology
 
 <a name="question"></a>
 
-## Research Motivation and Core Questions
+### Research Motivation and Core Questions
 
 A laser visits a fixed set of tracks once each. Teaching a controller to cover every track is easy; teaching it to leave the cooled metal flat and low in residual tension is a much harder problem.
 
@@ -115,7 +146,7 @@ That engineering challenge launched the project. Early prototypes fed a compact 
 Over five stages, the work converged on two connected questions:
 
 - **Optimisation:** *Across a factorial search space, which permutations justify an expensive thermo-mechanical FEA solve?* We tested engineering heuristics, supervised surrogates, graph neural networks, behavioural cloning, and MaskablePPO first at fixed N32 and then across four native track counts.
-- **Physics:** *Once the part cools completely, what imprint of scan history remains inside the material?* After mapping the numerical behaviour of deposition, clamping, and time increments, controlled reversals, reflections, and local swaps established a quantitative link from the final axial plastic-strain field to signed bow. All findings reported here come from thermo-mechanical FEA; specimen-level experimental validation is planned as the next step.
+- **Physics:** *Once the part cools completely, what imprint of scan history remains inside the material?* After mapping the numerical behaviour of deposition, clamping, and time increments, controlled reversals, reflections, and local swaps established a quantitative link from the final axial plastic-strain field to signed bow. The quantitative findings currently published in this repository come from thermo-mechanical FEA; laser additive manufacturing experimental validation is in progress with Tsinghua University (June 2026 – Present), alongside planned neutron diffraction measurements of internal residual stress.
 
 With track positions, material properties, geometry, fixtures, and heating schedule fixed, the sole decision variable is the visiting order $\pi$ —a permutation whose search space grows factorially with track count $N$:
 
@@ -136,7 +167,7 @@ Three focused questions hold the five stages together:
 
 <a name="environment"></a>
 
-## The First RL Problem: Choosing the Right Unit of Action
+### The First RL Problem: Choosing the Right Unit of Action
 
 Reinforcement learning fits scan planning naturally because each deposited pass changes the thermal state faced by the next decision. Our earliest prototype placed a TWI-shaped target on a 64 × 64 grid and fed three channels to the policy: the target mask, already-visited cells, and a clipped, normalised thermal-memory map. Even when two trajectories visit the exact same set of cells, visiting them in different orders produces distinct thermal maps. [Original project plan](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/PROJECT_PLAN.md) · [Prototype work log](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/WORK_SUMMARY.md) · [Stripe environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/env_scan.py)
 
@@ -149,7 +180,7 @@ An action mask restricted moves to valid, unvisited stripes; episodes ended on f
 
 <a name="reward"></a>
 
-## Reward Diagnostics: What the Early Policy Actually Learned
+### Reward Diagnostics: What the Early Policy Actually Learned
 
 Why did PPO trail random and greedy baselines on peak proxy heat? Tracing the reward across code revisions explained it immediately. The 1,792-episode snapshot used an early composite reward (cumulative coverage ratio weighted 1.0, penalties for whole-map variance 0.5 and maximum heat 0.1, reciprocal bonuses for small local temperature differences 0.25 and low hotspot clustering 0.2, and a −100 penalty for invalid actions). To inspect individual incentives cleanly, Stage A refactored the reward into an itemised breakdown—separating new coverage and completion from peak heat, variance, local reheat, and travel distance, with invalid moves taking a −5 penalty (and a zero-weight placeholder for support risk). [Stripe snapshot reward](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/79a2dc270d9b7339ece29355239d89b350959b81/rl/env_scan.py) · [First itemised reward implementation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/080550238dee388647cc734369ad087e085cf309/core/reward.py) · [Reward implementation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/core/reward.py) · [Per-term observations](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_terms_contribution_summary.csv)
 
@@ -175,7 +206,7 @@ The lesson was clear: **reweighting an uncalibrated thermal proxy can widen gaps
 
 <a name="bilevel"></a>
 
-## Two-Level Architecture: Spending FEA Budget Where It Counts
+### Two-Level Architecture: Spending FEA Budget Where It Counts
 
 A fast proxy can step through many low-cost transitions, whereas a thermo-mechanical solver must integrate an entire heating-and-cooling schedule. The two-level architecture joins them at the level of a **complete scan permutation**. The LDED adapter exchanges full orders alongside geometry and process metadata—in the initial N32 export, a 100 × 40 mm working plane, 96 × 36 mm footprint, 3 mm pitch, and 36 mm track length (3.6 s per track at nominal 10 mm/s; the later N40 teacher uses its own 2D strip geometry and timing). [Adapter specification](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/docs/lded_fea_teacher_pipeline.md)
 
@@ -188,7 +219,7 @@ An early masked-teacher **design proposal** sketched dense travel and recent-nei
 
 <a name="teacher"></a>
 
-## Turning a Permutation into a Reliable Abaqus Label
+### Turning a Permutation into a Reliable Abaqus Label
 
 Using FEA outputs as machine-learning labels requires strict alignment across four elements: case identity, physical model, thermal load schedule, and metric definition. In the native variable-N series, each track count starts from its own baseline CAE model and journal, mapping the permutation onto physical track partitions step by step. For $N=12, 16, 24, 40$, the 2D strips measure 28, 36, 52, and 84 mm in length (all 3 mm deep), meshed with 336, 432, 624, and 1,008 coupled CPE4T elements respectively. Changing $N$ therefore alters the underlying specimen geometry alongside sequence length. [Native case generator](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/scripts/stage3/generate_probe60_from_sanity_base_nogui.py) · [Model and supports](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/FEA_METHODS.md)
 
@@ -201,9 +232,9 @@ An early N32 `multilag` production run underscored why end-frame checks matter: 
 
 <a name="search"></a>
 
-## Fixed N (N32): Getting the Physical Target Right and Beating Strong Baselines
+### Fixed N (N32): Getting the Physical Target Right and Beating Strong Baselines
 
-### Engineering controls, graph models, and a decisive label fix
+#### Engineering controls, graph models, and a decisive label fix
 
 Holding geometry fixed at N32 put every generator on a level playing field. Classical benchmarks—raster, odd–even interlacing, center-out, edge-in, and greedy maximin—were evaluated alongside Method C, a heuristic scoring remaining legal moves by spatial separation, recently heated neighbours, and dispersion. Comparisons spanned both full 32-track builds and matched active masks (where rerunning a rule on remaining tracks behaves differently from filtering an existing permutation). [Stage 2 summary](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md) · [Key results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv)
 
@@ -213,7 +244,7 @@ One principle stood out throughout Stage 2: **the exact definition of the physic
 - On the modelling side, we explored two distinct formulations: whole-order screening via graph regression and pairwise ranking (in Run44, mean-pooled GCN and GraphSAGE regressing teacher metrics via MSE, plus pairwise GraphSAGE predicting preference logits) versus step-by-step imitation from expert prefixes (where autoregressive errors compound once a policy supplies its own prefix).
 - When Run32's shortlist of 20 candidates showed a Spearman correlation of only **0.0301** between surrogate and teacher scores, we inspected the extraction pipeline before scaling up training. A later label audit in Run59a found that early displacement scores included displacement magnitude. In that audit, the old `predicted-U` had a Spearman correlation of **−0.4121** against pure vertical displacement (`pure U2`). Retraining on the corrected `pure U2` label lifted historical validation correlation to **0.9286**—paving the way for Run63's `RLU2M_A28_V01` to reach **47.092337 µm**. [Archived implementation and case provenance](docs/METHOD_LINEAGE.md) · [Stage 2 summary](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md) · [Key results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv)
 
-### What the corrected N32 teacher ranked
+#### What the corrected N32 teacher ranked
 
 After the label fix, Stage 2 ranked complete N32 runs by **pure U2** (max minus min of cooled nodal vertical displacement U2 inside the reference region $x\geq 0.004$ m), guarded plasticity with `PEEQ` P99, and tracked a secondary dimensionless top-band tensile metric, `SurfaceT` (combining a normalised tensile principal-stress percentile with an exceedance fraction).
 
@@ -235,7 +266,7 @@ Seeing that gain at N32 raised the next practical question: would these surrogat
 
 <a name="learning"></a>
 
-## Variable N: Surrogates, Graph Models, Imitation, and MaskablePPO
+### Variable N: Surrogates, Graph Models, Imitation, and MaskablePPO
 
 Stepping beyond fixed N32 meant handling varying sequence lengths and shifting specimen geometries at once. Stage 3 seeded four native track counts (N12, N16, N24, N40) with 15 teacher evaluations each in Probe60, then compared several approaches. For whole-order regressors, leave-one-N-out rank correlation tested transfer across track counts, and top-k overlap measured recovery of the best designs in an evaluated pool:
 
@@ -246,14 +277,14 @@ Stepping beyond fixed N32 meant handling varying sequence lengths and shifting s
 [![Comparison of rule-based next-track choice, whole-order regression, prefix-conditioned imitation and terminal-reward policy training.](assets/research-methods/light/algorithms.svg#gh-light-mode-only)](assets/research-methods/light/algorithms.svg#gh-light-mode-only)
 [![Comparison of rule-based next-track choice, whole-order regression, prefix-conditioned imitation and terminal-reward policy training.](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)
 
-### MaskablePPO with sparse terminal surrogate rewards
+#### MaskablePPO with sparse terminal surrogate rewards
 
 To test end-to-end RL generation across track counts, the Stage 3 PPO addendum built a dedicated permutation environment:
 
 - **Observation design and terminal feedback (v01):** A padded 483-scalar vector encodes normalised $N$, step index, previous track, 40 visited flags, 40 legality flags, and ten features per track slot. Action masks prevent repeats and padding choices (explicitly illegal moves terminate with −100). Every valid intermediate move returns **zero** reward; only upon completion does a clipped supervised regressor score the full permutation, with 200,352 cumulative training steps and 4,394 logged episodes in v01. Because visited flags are unordered, prefixes `(0, 1, 2)` and `(1, 0, 2)` look identical to the policy even though the terminal scorer sees the full order—an instructive structural clue for future sequence-aware RL architectures. [Permutation environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_scan_order_env.py) · [Terminal reward wrapper](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_surrogate_env_wrapper.py)
 - **Within-N targets and targeted refinement (v01 → v03):** v01 converted each teacher metric into a higher-is-better within-N rank score, forming `reward_lex_u2_peeq_surfacet` (`U2 + 0.1 × PEEQ + 0.01 × SurfaceT`, where secondary terms can still nudge scalar rank) fitted with a rank-selected `HistGradientBoostingRegressor`. v02 trained targeted fixed-N policies for N24 and N40, while v03 introduced top-k lexicographic bonuses and historical-percentile soft gates (acting as training penalties rather than hard physical feasibility guarantees). Following three 32-case teacher batches, 224 additional sequences were drawn from existing policy checkpoints to build a 320-case teacher-evaluated PPO pool, finally ranked in Stage W by the measured `(U2, PEEQ, SurfaceT)` tuple. [v01 rank targets](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [Regressor selection](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/surrogate_reward_model/reports/surrogate_reward_model_selection_audit.json) · [Training receipt](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_training/reports/ppo_training_summary.json) · [Fixed-N training](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/ppo_training_v02/v02_ppo_training_summary.json) · [v03 targets and gates](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/scripts/stageP_v03_prepare_teacher_dataset.py) · [Expansion selection](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_expansion_224_to_320/scripts/stageT_select_final_expansion_224_candidates.py) · [Stage W ranking](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py)
 
-### Head-to-head across 872 native and PPO teacher evaluations
+#### Head-to-head across 872 native and PPO teacher evaluations
 
 Across N12, N16, N24, and N40, the native teacher reports cooled full-model nodal `U2` range, maximum `PEEQ`, and a field-wide tensile stress proxy `SurfaceT` in stress units (without a geometric surface filter; comparisons stay strictly within N, while **332 legacy N32** runs are tracked separately under Stage 2 definitions). Combining Run78's **combined552** native archive with the 320 PPO evaluations yields 872 teacher solves covering **862 distinct `(N, order)` pairs**.
 
@@ -274,7 +305,7 @@ Having mapped how these learning families performed across 872 solves, we turned
 
 <a name="fea"></a>
 
-## Physical Modelling and Numerical Reliability: How Far Can the Teacher Go?
+### Physical Modelling and Numerical Reliability: How Far Can the Teacher Go?
 
 An optimiser can only explore the physics encoded in its teacher. Before extracting physical mechanisms from FEA rankings, Stage 4 addressed two modelling questions: **can we upgrade the teacher from heating pre-existing partitions to genuine material addition, and how sensitive are our working teachers to fixtures, thermal boundaries, and time stepping?**
 
@@ -306,13 +337,17 @@ With those numerical boundaries mapped, the research made its central shift—fr
 [![FEA data for two orders across RES0, RES1 and RES2 on the same mesh. Differences across time resolutions qualify the shape amplitudes.](assets/research-portal/light/time-resolution.svg#gh-light-mode-only)](assets/research-portal/light/time-resolution.svg#gh-light-mode-only)
 [![FEA data for two orders across RES0, RES1 and RES2 on the same mesh. Differences across time resolutions qualify the shape amplitudes.](assets/research-portal/dark/time-resolution.svg#gh-dark-mode-only)](assets/research-portal/dark/time-resolution.svg#gh-dark-mode-only)
 
+<a name="analysis"></a>
+
+## 05 · Scientific Analysis & Discovery
+
 <a name="discoveries"></a>
 
-## Scientific Discoveries: What Survives a Change in Scan History?
+### Scientific Discoveries: What Survives a Change in Scan History?
 
 A scalar displacement ranking tells us which plate moved less, but erases curvature sign and hides which strain component drove it. Stage 5 stepped inside the saved nodal and integration-point fields—using **time reversal, spatial reflection, and surgical single-pair swaps** to trace how scan history writes itself into cooled geometry.
 
-### From 1,228 historical cases to controlled symmetry tests
+#### From 1,228 historical cases to controlled symmetry tests
 
 Five pre-Hub investigations laid the groundwork by mining our historical bottom-boundary archive (**1,368 ODB entries**, 165,450 node observations; 1,311 spatially eligible profiles; **1,228 complete-order cases** spanning 872 native, 351 auxiliary N32, and 5 contextual N64 runs):
 
@@ -326,7 +361,7 @@ Run005 reinforced the ceiling of purely geometric path descriptors: predicting N
 [![Stage 5 mechanism study, from the historical bottom-boundary database and failed descriptors to controlled field and double-swap comparisons.](assets/research-portal/light/timeline.svg#gh-light-mode-only)](assets/research-portal/light/timeline.svg#gh-light-mode-only)
 [![Stage 5 mechanism study, from the historical bottom-boundary database and failed descriptors to controlled field and double-swap comparisons.](assets/research-portal/dark/timeline.svg#gh-dark-mode-only)](assets/research-portal/dark/timeline.svg#gh-dark-mode-only)
 
-### Time reversal versus spatial reflection: isolating the arrow of time
+#### Time reversal versus spatial reflection: isolating the arrow of time
 
 Run006 applied two pure symmetries to the N40 `pilot/RES0` reference sequence $A$: time reversal $R$, spatial mirror reflection $M$, and their composition $MR$:
 
@@ -352,7 +387,7 @@ Mirroring the tracks preserved both bow amplitudes to the precision shown (+147.
 [![FEA results for the four actual Run006 permutations. A and M share one bow, R and MR share another. The U2 range is a different observable.](assets/research-portal/light/reversal-results.svg#gh-light-mode-only)](assets/research-portal/light/reversal-results.svg#gh-light-mode-only)
 [![FEA results for the four actual Run006 permutations. A and M share one bow, R and MR share another. The U2 range is a different observable.](assets/research-portal/dark/reversal-results.svg#gh-dark-mode-only)](assets/research-portal/dark/reversal-results.svg#gh-dark-mode-only)
 
-### Directional plastic strain (`PE11`): where the sign of curvature originates
+#### Directional plastic strain (`PE11`): where the sign of curvature originates
 
 Equivalent plastic strain (`PEEQ`) accumulates magnitude without sign, erasing whether material stretched or contracted along the plate. Axial plastic strain (`PE11`) preserves tension versus compression along axis 1 (alongside transverse `PE22`, shear `PE12`, and residual stress `S11`). Because the same signed `PE11` near opposite faces of the plate acts with opposite through-thickness lever arms, two parts with similar `PEEQ` can bow in completely different directions.
 
@@ -372,9 +407,9 @@ Two targeted investigations—Run007 and Run008—sharpened this picture:
 
 <a name="model"></a>
 
-## From PE11 to Signed Bow: Mechanics, Derivation, and Full-Set Validation
+### From PE11 to Signed Bow: Mechanics, Derivation, and Full-Set Validation
 
-### Measuring shape with both sign and residual
+#### Measuring shape with both sign and residual
 
 At final cooling, we select the 169 bottom-edge nodes (minimum reference $y$, ordered along plate axis 1 by stored ODB reference $x$, with through-thickness axis 2 and $u_a=U2_a$). Subtracting the endpoint chord $c_a$ strips rigid translation and tilt; projecting onto the parabolic basis $\phi_a$ (zero at the ends, unity at midspan) extracts signed bow $b$ alongside the non-bending shape residual $R_{\mathrm{shape}}$:
 
@@ -396,7 +431,7 @@ Trapezoidal weights $w_a$ sum to one (half the adjacent interval divided by $L_b
 [![G1_B0 computed bottom edge, reference, endpoint chord, fitted shape and a pointwise residual. The midspan modal amplitude is +12.039 µm while the non-bow RMS is 26.781 µm.](assets/research-portal/light/bow-definition.svg#gh-light-mode-only)](assets/research-portal/light/bow-definition.svg#gh-light-mode-only)
 [![G1_B0 computed bottom edge, reference, endpoint chord, fitted shape and a pointwise residual. The midspan modal amplitude is +12.039 µm while the non-bow RMS is 26.781 µm.](assets/research-portal/dark/bow-definition.svg#gh-dark-mode-only)](assets/research-portal/dark/bow-definition.svg#gh-dark-mode-only)
 
-### Integrating native plastic strain on the reference section
+#### Integrating native plastic strain on the reference section
 
 Using the raw `PE11` field across all 4,032 native integration points preserves quadrature-level through-thickness gradients that element averaging would erase. Reference Jacobian quadrature supplies area weights $w_{0,i}$. The through-thickness lever arm $z_i$ is measured from the area-weighted centroid, with rectangular section moment $I$ per unit out-of-plane width (retaining original ODB precision for bow and input-mesh precision for the integral):
 
@@ -428,7 +463,7 @@ $$
 
 [Mechanics and assumptions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/PHENOMENOLOGICAL_MODEL.md) · [Frozen relation and units](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/evidence/frozen-protocols/FROZEN_STATE_RELATION_AND_EVALUATION.md) · [32 native reductions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run009/s5_native_reduction.csv)
 
-### One baseline per background, tested across all 28 perturbations
+#### One baseline per background, tested across all 28 perturbations
 
 With the slope fixed at one and a known FEA baseline $(b_0, C_0)$ per starting pattern to absorb background offset, the projection from the variant’s actual final FEA plastic-strain field estimates its cooled bow:
 
@@ -468,7 +503,7 @@ Fitting a zero-intercept common slope on just the **eight `G1/G2` single swaps**
 
 <a name="history"></a>
 
-## Non-Additivity and Spatio-Temporal Cancellation: Why Local Edits Interact
+### Non-Additivity and Spatio-Temporal Cancellation: Why Local Edits Interact
 
 When two disjoint local track swaps enter the same scan order, do their effects simply add? Run010 revisited the full Run009 histories across eight matched quartets (`B0`, two single swaps, and their double swap: `S1/S2 → C12`, `S3/S4 → C34`, sharing `B0` within each background) to measure interaction in both bow and `C11`:
 
@@ -513,7 +548,7 @@ $$
 
 <a name="trade"></a>
 
-## Engineering Trade-Offs at Final Cooling
+### Engineering Trade-Offs at Final Cooling
 
 No single scalar captures every engineering objective after cooling. Three variants in the `G1` background lay out the practical trade-offs clearly:
 
@@ -531,7 +566,7 @@ No single scalar captures every engineering objective after cooling. Three varia
 
 <a name="agents"></a>
 
-## Agentic Scientific Research and the Ten-Run Arc
+### Agentic Scientific Research and the Ten-Run Arc
 
 Alongside its mechanics findings, Stage 5 piloted a structured workflow for **multi-agent scientific collaboration**. Built around a SQLite task ledger, **AgentHub** tracked parent–child tasks, file handoffs, and pre-registered evaluation protocols across distinct roles:
 
@@ -564,9 +599,13 @@ Across the ten-run production ledger, 66 tasks were logged (65 completed, 1 pend
 
 The released scientific run series concludes at Run010; the subsequent 1 November workflow retrospective and 11 November scientific handoff are archived alongside the research history. [Research history](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/RESEARCH_HISTORY.md)
 
+<a name="evidence"></a>
+
+## 06 · Evidence & Reproducibility
+
 <a name="contributions"></a>
 
-## Project Contributions and How to Retrace Each Thread
+### Project Contributions and How to Retrace Each Thread
 
 Taken together, the five stages deliver an end-to-end engineering, computational mechanics, and agentic research stack:
 
@@ -580,9 +619,9 @@ Taken together, the five stages deliver an end-to-end engineering, computational
 
 Readers from different backgrounds can enter the repository along three direct paths. For **RL and reward design**, begin with the stripe environment, training snapshot, and per-term reward breakdown under matched masks. For **scan-order optimisation**, inspect the corrected N32 displacement table and Stage 3's joined native/PPO teacher pool to trace every sequence's measured `U2`, `PEEQ`, and `SurfaceT`. For **thermo-mechanical mechanisms**, start from any N40 baseline–perturbation pair in Stage 5 and follow the 4,032-point integral, 28 residuals, and eight double-swap trajectories directly. [Comparison and training snapshot](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md) · [Per-term observations](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/assets/models/diagnostics_reward_terms_contribution_summary.csv) · [Key results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv) · [Stage W ranking](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py) · [Stage 5 reproduction](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/REPRODUCIBILITY.md) · [Methods and source register](docs/METHOD_LINEAGE.md)
 
-<a name="evidence"></a>
+<a name="open-data"></a>
 
-## Open Data, Research Index, and Reproducible Recomputation
+### Open Data, Research Index, and Reproducible Recomputation
 
 The Stage 5 release catalogues **395 evidence records** (**193 public projections referencing 178 distinct files**), indexing **24 scientific claims**, **94 distinct numerical CSV files**, 165,450 historical bottom-node observations, 32 terminal-field datasets, and 14 original Light/Dark figure pairs (30 themed figure pairs across this portal; node, endpoint, and quartet tables share underlying core solves). Heavy raw Abaqus ODB/CAE files and private Stage 2–4 archives sit outside Git, with their identities, hashes, and access conditions documented in the public manifest. [Public manifest](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/PUBLIC_EVIDENCE_MANIFEST.csv) · [Access conditions](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/DATA_AVAILABILITY.md)
 
@@ -604,7 +643,7 @@ The pinned links below open the core Stage 5 indices directly:
 
 <a name="navigation"></a>
 
-## Repository Navigation, Publications, and Citation
+### Repository Navigation, Publications, and Citation
 
 | Branch | Research scope | Pinned reference or archive |
 |---|---|---|
@@ -614,7 +653,7 @@ The pinned links below open the core Stage 5 indices directly:
 | [stage4/physical-modelling-and-diagnostics](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | Material activation and numerical stability diagnostics | [91ef518](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/91ef518086cdbea3864b6653285f52b98dcd2d25) |
 | [stage5/agentic-scientific-discovery](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage5/agentic-scientific-discovery) | Mechanisms, field-to-bow relation, and agentic research | [dd89170](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/dd891702fc17ad15ac5579857797bfaa71bb4fc5) |
 
-### Derived open-source architecture and tools
+#### Derived open-source architecture and tools
 
 Two standalone open-source projects grew directly out of the engineering infrastructure and multi-agent workflow built during this study:
 
@@ -623,16 +662,17 @@ Two standalone open-source projects grew directly out of the engineering infrast
 | [AbqJobPilot](https://github.com/BrunelXian/AbqJobPilot) | Originally created as the underlying Abaqus job executor for this project; now a lightweight execution platform with GUI, CLI, and MCP interfaces, integrated as VeriCAE's execution layer. |
 | [VeriCAE](https://github.com/BrunelXian/VeriCAE) | General-purpose agentic CAE research framework evolved from the Stage 5 multi-role collaboration and independent-verification architecture (AgentHub), extending goal-driven discovery beyond scan-order problems. |
 
-### Publications and citation
+#### Publications and citation
 
 Manuscripts are currently in preparation. When citing specific figures or numbers from this repository, please record the repository URL, stage commit hash, run/case ID, and data file. The work contributes both a quantitative mechanics bridge linking scan history, directional plastic strain, cooled bow, and non-additive process interaction, and a transparent multi-role workflow built on pre-registered protocols and counterexample-driven revision. Formal titles, authors, venues, and DOIs will be added upon publication. [Publication status](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/docs/PUBLICATION_STATUS.md)
 
-<a name="experiments"></a>
+<a name="experiments"></a><a name="experimental-validation-and-future-directions"></a>
 
-## Experimental Validation and Future Directions
+## 07 · Experimental Validation & Future Directions
 
-With clear numerical predictions in place, the natural next step is testing these mechanisms on physical laser additive manufacturing specimens:
+The programme has progressed from completed thermo-mechanical computational studies into ongoing experimental validation, alongside planned internal residual-stress measurements:
 
-- **Matched specimen trials:** Build and compare engineering baselines, learning-assisted sequences, and time-reversed pairs under physical deposition, and test whether paired local and double swaps retain their predicted bow-change directions.
-- **Synchronised thermal and mechanical metrology:** Record realised heat histories, clamping states, and release timing; measure full cooled edge profiles using the exact same endpoint-chord bow and non-bow RMS decomposition; and pair those profiles with spatially and depth-resolved directional residual-stress measurements.
-- **Broader process regimes and field bridging:** Because an exterior profile alone cannot uniquely invert 4,032 interior plastic strains, future validation will couple measurable surface fields with calibrated models to quantify material and fixture uncertainty, while sweeping laser power, cooling dwell, plate thickness, and clamping regimes to map the wider domain of both the two-scale design principle and the `C11` relation. Formal experimental designs and sample counts are currently being planned. [Experimental record and status](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/experiments/README.md)
+- **April–June 2026 — Completed:** Two-Level FEA Teacher Architecture and Reinforcement Learning Exploration (Brunel University of London; Institute of Automation, Chinese Academy of Sciences).
+- **September 2026 — Research Milestone:** Agent-Assisted Scientific Discovery quantitatively linking terminal directional plastic strain to cooled bow (Brunel University of London).
+- **June 2026 – Present — In Progress (Experimental Validation):** In collaboration with **Tsinghua University**, laser additive manufacturing experiments are currently under way to test the numerical predictions and physical mechanisms proposed by the computational and agent-assisted studies. Ongoing work focuses on comparing engineering baselines, learning-assisted scan orders, time-reversed pairs, and matched local swaps under physical deposition—recording realised heat histories, clamping states, and release timing, and measuring cooled edge profiles with the same endpoint-chord bow and non-bow RMS decomposition. Validation is currently in progress; no completed experimental results, specimen counts, or physical measurements are reported here.
+- **Future Work — Planned (Residual Stress Measurement):** Under a proposed collaboration with **ISIS Neutron and Muon Source, UK** and **CEAM, Dongguan (东莞材料基因高等理工研究院)**, neutron diffraction measurements are planned to characterise internal residual stress distributions and further assess numerical predictions. Because an exterior profile alone cannot uniquely invert 4,032 interior plastic strains, future work aims to couple measurable surface and internal fields with calibrated models while extending power, cooling dwell, thickness, and fixture regimes to test the wider domain of the two-scale design hypothesis and `C11` relation. This work remains at the planning and proposed-collaboration stage; no formal beamtime or experimental approval is implied. [Experimental record and status](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/experiments/README.md)
