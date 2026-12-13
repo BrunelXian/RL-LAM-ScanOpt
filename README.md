@@ -348,18 +348,14 @@ The action mask determines which track can come next. Reward gates determine how
 
 For a scan order $\pi$ at a fixed track count $N$, let $c_U,c_P,c_T$ denote the within-group normalised costs of the post-cooling U2 range, maximum PEEQ and field-wide tensile stress proxy SurfaceT. Lower costs are better. Omitting $N$ and $\pi$ for clarity, the design takes the form
 
-```math
-\begin{aligned}
+$`\begin{aligned}
 R_{\mathrm{design}} &= 1-c_U\\
 &\quad +\lambda_P G_U(1-c_P)\\
 &\quad +\lambda_T G_U G_P(1-c_T)\\
 &\quad -\Phi_U-\Phi_P
-\end{aligned}
-```
+\end{aligned}`$
 
-```math
-\Phi_j=\eta_j\max(0,c_j-\tau_j),\quad j\in\{U,P\}.
-```
+$`\Phi_j=\eta_j\max(0,c_j-\tau_j),\quad j\in\{U,P\}.`$
 
 The gates $G_U$ and $G_P$ track whether distortion and plastic strain meet their respective criteria. The weights $\lambda_P,\lambda_T$ scale the two bonuses. Once a cost exceeds its group threshold $\tau_j$, the penalty $\Phi_j$ grows linearly with the excess at a rate $\eta_j$.
 
