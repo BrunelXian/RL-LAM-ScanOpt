@@ -173,7 +173,9 @@ Reinforcement learning fits scan planning naturally because each deposited pass 
 
 Stepping cell by cell operated at a finer scale than a real laser pass. Moving to a **stripe environment** grouped contiguous target cells along each vertical column into a single discrete action. Selecting an unvisited stripe swept deterministically through its cells, depositing a Gaussian heat footprint, diffusing across a zero-padded 3 × 3 neighbourhood (mixing coefficient 0.08), and decaying heat with retention factor 0.96 before returning one scalar reward. These grid values acted as a fast computational thermal-memory proxy for prototyping rather than calibrated temperature or stress. [Stripe environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/env_scan.py) · [Thermal update](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/core/thermal.py)
 
-An action mask restricted moves to valid, unvisited stripes; episodes ended on full coverage, exhaustion of valid moves, five invalid choices, or twice the stripe count in steps. Trained with a convolutional MaskablePPO policy over 1,792 episodes, the agent achieved 100% coverage—matching all baselines—and reduced the thermal-proxy peak relative to raster (0.512 versus 0.555), while remaining above random (0.292) and cool-first greedy (0.326) baselines. This initial benchmark motivated a systematic reward-signal analysis to align policy incentives with physical distortion metrics. [Training entry](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/train_maskable_ppo.py) · [Comparison and training snapshot](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md)
+An action mask restricted moves to valid, unvisited stripes; episodes ended on full coverage, exhaustion of valid moves, five invalid choices, or twice the stripe count in steps. Trained with a convolutional MaskablePPO policy over 1,792 episodes, the agent achieved 100% coverage—matching all baselines—and reduced the thermal-proxy peak relative to raster (0.512 versus 0.555), while remaining above random (0.292) and cool-first greedy (0.326) baselines. This initial benchmark motivated a systematic reward-signal analysis to align policy incentives with physical distortion metrics. [Training entry](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/rl/train_maskable_ppo.py) · [Comparison and training snapshot](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/training_results_stripe.md) · [Stripe prototype summary (100,000 steps)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/WORK_SUMMARY.md)
+
+In the earlier 64 × 64 grid prototype, each action selected one cell. The [training script](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/0f9b1caeaa76dd9cdfd74fa9b9d560ed328ebdaa/rl/train_maskable_ppo.py) used seed 42. Its [cell-level checkpoint](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/0f9b1caeaa76dd9cdfd74fa9b9d560ed328ebdaa/assets/models/maskable_ppo_twi.zip) records **50,176 steps** and the training snapshot lists [59 episodes](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/0f9b1caeaa76dd9cdfd74fa9b9d560ed328ebdaa/training_results.md). We report this run separately from the 100,000-step stripe run in the work summary. Both precede Stage 3.
 
 [![Illustrated target, visited and thermal channels beside the stripe legality rule. The grid is schematic.](assets/research-methods/light/environment.svg#gh-light-mode-only)](assets/research-methods/light/environment.svg#gh-light-mode-only)
 [![Illustrated target, visited and thermal channels beside the stripe legality rule. The grid is schematic.](assets/research-methods/dark/environment.svg#gh-dark-mode-only)](assets/research-methods/dark/environment.svg#gh-dark-mode-only)
@@ -241,6 +243,8 @@ An early N32 `multilag` production run underscored why end-frame checks matter: 
 
 Holding geometry fixed at N32 put every generator on a level playing field. Classical benchmarks—raster, odd–even interlacing, center-out, edge-in, and greedy maximin—were evaluated alongside Method C, a heuristic scoring remaining legal moves by spatial separation, recently heated neighbours, and dispersion. Comparisons spanned both full 32-track builds and matched active masks (where rerunning a rule on remaining tracks behaves differently from filtering an existing permutation). [Stage 2 summary](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_FINAL_SUMMARY.md) · [Key results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854/docs/stage2/STAGE2_KEY_RESULTS_TABLE.csv)
 
+Three locally archived Stage 2 pools show how much screening preceded FEA. Method C recorded 241 proxy scores for 163 distinct orders. The RL component v2 overnight shortlist contained 1,530 scored rows for 1,500 orders, and conservative RLU2 screening covered 1,578 rows for 1,578 orders. Each count is deduplicated within its own pool and kept separate from the FEA evaluations below.
+
 One principle stood out throughout Stage 2: **the exact definition of the physical label steers the entire optimisation.**
 
 - Adding a preheat checkpoint to the final-field objective over the same 48 permutations shifted the top rank from `mc_extra_001` to `mc_extra_016`, and moved Method C's top-ten presence from 10 to 9.
@@ -280,16 +284,98 @@ Stepping beyond fixed N32 meant handling varying sequence lengths and shifting s
 [![Comparison of rule-based next-track choice, whole-order regression, prefix-conditioned imitation and terminal-reward policy training.](assets/research-methods/light/algorithms.svg#gh-light-mode-only)](assets/research-methods/light/algorithms.svg#gh-light-mode-only)
 [![Comparison of rule-based next-track choice, whole-order regression, prefix-conditioned imitation and terminal-reward policy training.](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)](assets/research-methods/dark/algorithms.svg#gh-dark-mode-only)
 
+<details>
+<summary>Candidate search across 14 rounds before PPO</summary>
+
+Across 14 scored candidate tables from Run12 to Run73, surrogate regression, GNN and hybrid screening produced **127,111 scored rows** covering **108,891 distinct (track count, scan order) pairs**. An updated model could score an order again. The linked counts are rows per round, including auxiliary N32 candidates. We keep these separate from the PPO pools and FEA evaluations.
+
+- [Run12 (5,055)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_12_offline_surrogate_screened_candidate_generation/run12_candidate_pool_scored.csv) · [Run18 (7,303)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_18_combined80_surrogate_screened_candidate_generation/run18_candidate_pool_scored.csv) · [Run23 (7,651)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_23_combined108_active_learning_coverage_calibration_design/run23_candidate_pool_scored.csv) · [Run26 (6,277)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_26_combined108_gnn_graph_pointer_policy_candidate_generation/run26_gnn_candidate_pool_scored.csv)
+- [Run29 (7,273)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_29_combined172_surrogate_gnn_hybrid_policy_update_and_candidate_generation/run29_hybrid_candidate_pool_scored.csv) · [Run33 (9,600)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_33_combined172_plus_N32_balanced_surrogate_gnn_candidate_generation/run33_candidate_pool_scored.csv) · [Run38 (8,952)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_38_combined204_and_combined204_plus_N32_model_update_candidate_generation/run38_candidate_pool_scored.csv) · [Run43 (9,000)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_43_combined264_constrained_N24_N40_reward_balanced_candidate_generation/run43_candidate_pool_scored.csv)
+- [Run48 (11,000)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_48_combined296_stricter_constrained_N24_N40_candidate_generation/run48_candidate_pool_scored.csv) · [Run53 (13,000)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_53_combined328_calibrated_N24_N40_batch64_candidate_generation/run53_candidate_pool_scored.csv) · [Run58 (11,000)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_58_combined392_model_update_N24_N40_evidence_freeze_and_N40_focused_candidate_generation/run58_candidate_pool_scored.csv) · [Run63 (10,000)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_63_combined432_model_update_N24_N40_evidence_freeze_and_N12_N16_recovery_candidate_generation/run63_candidate_pool_scored.csv)
+- [Run68 (12,000)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_68_combined480_model_update_smallN_recovery_candidate_generation/run68_candidate_pool_scored.csv) · [Run73 (9,000)](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_run_73_combined520_model_update_final_smallN_diagnostic_candidate_generation/run73_candidate_pool_scored.csv)
+
+</details>
+
+<a name="ppo-training"></a>
+
 #### MaskablePPO with sparse terminal surrogate rewards
 
-To test end-to-end RL generation across track counts, the Stage 3 PPO addendum built a dedicated permutation environment:
+Taking the last retained checkpoint of each of five Stage 3 MaskablePPO runs gives **1,162,208 environment steps during training**. The policy selects one track per step. A surrogate scores the completed scan order. We selected **320 PPO candidates** for Abaqus simulations through final cooling.
 
-- **Observation design and terminal feedback (v01):** A padded 483-scalar vector encodes normalised $N$, step index, previous track, 40 visited flags, 40 legality flags, and ten features per track slot. Action masks prevent repeats and padding choices (explicitly illegal moves terminate with −100). Every valid intermediate move returns **zero** reward; only upon completion does a clipped supervised regressor score the full permutation, with 200,352 cumulative training steps and 4,394 logged episodes in v01. Because visited flags are unordered, prefixes `(0, 1, 2)` and `(1, 0, 2)` look identical to the policy even though the terminal scorer sees the full order—an instructive structural clue for future sequence-aware RL architectures. [Permutation environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_scan_order_env.py) · [Terminal reward wrapper](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_surrogate_env_wrapper.py)
-- **Within-N targets and targeted refinement (v01 → v03):** v01 converted each teacher metric into a higher-is-better within-N rank score, forming `reward_lex_u2_peeq_surfacet` (`U2 + 0.1 × PEEQ + 0.01 × SurfaceT`, where secondary terms can still nudge scalar rank) fitted with a rank-selected `HistGradientBoostingRegressor`. v02 trained targeted fixed-N policies for N24 and N40, while v03 introduced top-k lexicographic bonuses and historical-percentile soft gates (acting as training penalties rather than hard physical feasibility guarantees). Following three 32-case teacher batches, 224 additional sequences were drawn from existing policy checkpoints to build a 320-case teacher-evaluated PPO pool, finally ranked in Stage W by the measured `(U2, PEEQ, SurfaceT)` tuple. [v01 rank targets](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [Regressor selection](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/surrogate_reward_model/reports/surrogate_reward_model_selection_audit.json) · [Training receipt](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_training/reports/ppo_training_summary.json) · [Fixed-N training](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/ppo_training_v02/v02_ppo_training_summary.json) · [v03 targets and gates](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/scripts/stageP_v03_prepare_teacher_dataset.py) · [Expansion selection](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_expansion_224_to_320/scripts/stageT_select_final_expansion_224_candidates.py) · [Stage W ranking](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py)
+<details>
+<summary>Training steps, candidate scores and FEA selection</summary>
+
+| Training record | Tracks | Steps recorded |
+| --- | --- | ---: |
+| [v01 mixed](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_training/reports/ppo_training_summary.json) | 12 / 16 / 24 / 40 | 200,352 |
+| [v02 targeted](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/ppo_training_v02/v02_ppo_training_summary.json) | 24 | 300,032 |
+| [v02 K2 after resuming](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/stageK2_n40_completion/tables/stageK2_n40_training_summary.json) | 40 | 500,384 |
+| [v03 interrupted checkpoint](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/ppo_training_v03/v03_ppo_training_summary.json) | 24 | 100,000 |
+| [v03 short run](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/ppo_training_v03/v03_ppo_training_summary.json) | 40 | 61,440 |
+
+Training used seed 20260623 for v01, 20260624 for v02 and K2, and 20260627 for v03. The 500,384 N40 steps include 100,000 initial steps and 400,384 resumed steps ([continuation report](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/PPO_V02K2_N40_COMPLETION_AND_BATCH32_REPORT.md)). The interrupted v03 N24 run contributes its saved 100,000 steps. Deferred seeds and the earlier stripe prototype are excluded.
+
+**From episodes to candidates.** Each internal evaluation episode completes a scan order. Candidate generation records a surrogate score for screening. The columns link to the separate records.
+
+| Run | Episodes | Scores | Unique orders |
+| --- | ---: | ---: | ---: |
+| v01 | [160](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_training/tables/ppo_internal_eval_orders.csv) | [2,112](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_candidate_generation/rollout_pool/ppo_generated_rollout_pool.csv) | 1,094 |
+| v02 | [402](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/ppo_training_v02/tables/v02_internal_eval_by_N_seed.csv) | [1,026](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/candidate_generation_v02/rollout_pool/v02_ppo_rollout_pool.csv) | 943 |
+| K2 | [501](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/stageK2_n40_completion/tables/stageK2_n40_internal_eval_by_seed.csv) | [3,001](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/stageK2_n40_completion/rollout_pool/stageK2_n40_ppo_rollout_pool.csv) | 2,998 |
+| v03 | [2,002](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/ppo_training_v03/tables/v03_internal_eval_by_N_seed.csv) | [282](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/candidate_generation_v03/rollout_pool/v03_ppo_rollout_pool.csv) | 282 |
+
+The four batches contain **3,065 complete internal evaluation episodes**. Their candidate pools contain **6,421 scored rows** for **5,317 distinct (track count, scan order) pairs**. The two sets overlap. For example, all 501 K2 evaluation orders appear in the N40 candidate pool, from which 16 went to FEA in that batch.
+
+**From candidates to FEA.** The final expansion reused those 5,317 pairs and sampled another 118 records for N12 and N16 with the v01 checkpoint. Only 65 pairs were new. The resulting [expansion pool](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_final_expansion_224_to_320/rollout_pools/ppo_final_expansion_rollout_pool.csv) contained **5,435 records with surrogate scores**. Grouping by track count and the actual scan order (`n`, `order_json`) gives **5,382 distinct combinations**. The [224 candidates selected from this pool](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/docs/stage3_ppo_final_expansion_224_to_320/PPO_FINAL_EXPANSION_STAGEV_ODB_TEACHER_METRIC_EXTRACTION_REPORT.md) joined three earlier batches of 32 to form the 320 PPO cases evaluated by FEA.
+
+**Beyond the training sizes.** In Stage Y, masking the unused actions of the 40-action policy yielded [2,048 distinct N32 orders with surrogate scores](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_policy_extrapolation_N32_N64_predicted_optima/rollouts/N32_policy_inference_rollout_pool.csv). Stage Y2 mapped [173 of those seed orders](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_policy_lift_N64_from_N32_PPO_motifs/tables/N32_seed_orders_for_N64_lift.csv) to [1,905 distinct N64 candidates](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_policy_lift_N64_from_N32_PPO_motifs/tables/N64_policy_lift_generated_pool.csv) by lifting N32 patterns. This mapping did not run a 64-action policy. Both explorations reused existing models without adding training steps or Abaqus evaluations.
+
+</details>
+
+- **Observation design and terminal feedback (v01):** A padded 483-scalar vector encodes normalised $N$, step index, previous track, 40 visited flags, 40 legality flags, and ten features per track slot. Action masks prevent repeats and padding choices (explicitly illegal moves terminate with −100). Every valid intermediate move returns **zero** reward; only upon completion does a clipped supervised regressor score the full permutation, with 200,352 cumulative training steps and 4,394 episodes logged in the resumed portion of v01. Because visited flags are unordered, prefixes `(0, 1, 2)` and `(1, 0, 2)` look identical to the policy even though the terminal scorer sees the full order—an instructive structural clue for future sequence-aware RL architectures. [Permutation environment](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_scan_order_env.py) · [Terminal reward wrapper](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/ppo_surrogate_env_wrapper.py)
+- **Within-N targets and targeted refinement (v01 → v03):** v01 converted each teacher metric into a higher-is-better within-N rank score, forming `reward_lex_u2_peeq_surfacet` (`U2 + 0.1 × PEEQ + 0.01 × SurfaceT`, where secondary terms can still nudge scalar rank) fitted with a rank-selected `HistGradientBoostingRegressor`. v02 trained targeted fixed-N policies for N24 and N40, while v03 introduced top-k lexicographic bonuses and historical-percentile soft gates (acting as training penalties rather than hard physical feasibility guarantees). Stage W ranked the 320 PPO cases by the simulated `(U2, PEEQ, SurfaceT)` tuple in lexicographic order. [v01 rank targets](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v01/src/surrogate_reward_targets.py) · [Regressor selection](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/surrogate_reward_model/reports/surrogate_reward_model_selection_audit.json) · [Training receipt](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v01/ppo_training/reports/ppo_training_summary.json) · [Fixed-N training](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/stage3_ppo_rl_lam_fea_addendum_v02_targeted_N24_N40/ppo_training_v02/v02_ppo_training_summary.json) · [v03 targets and gates](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/scripts/stageP_v03_prepare_teacher_dataset.py) · [Expansion selection](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_expansion_224_to_320/scripts/stageT_select_final_expansion_224_candidates.py) · [Stage W ranking](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_final_pool_320_analysis/scripts/stageW_final_ppo_pool_320_analysis.py)
+
+#### Hierarchical reward design and PPO gating
+
+Does a low tensile stress proxy identify a scan order with little distortion? Comparing 552 native FEA cases within each track count, we found **15 orders with low SurfaceT but a large post-cooling U2 range**. Six showed the reverse pattern. [Grouping criteria and results](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/outputs/paper_figures/section_3_3_reward_hierarchy/section_3_3_reward_hierarchy_summary.md?plain=1#L28-L76)
+
+The reward design therefore prioritises distortion after cooling. When the U2 range exceeds its threshold, the candidate earns less credit for low equivalent plastic strain (PEEQ). A low SurfaceT earns credit only when both distortion and plastic strain meet their screening criteria. Penalties grow with the amount by which each threshold is exceeded.
+
+The action mask determines which track can come next. Reward gates determine how to score the completed order. Solver completion and ODB extraction checks determine which FEA results enter the comparison. These checks do not establish physical safety.
+
+<details>
+<summary>Reward formulation and implementation in v03</summary>
+
+For a scan order $\pi$ at a fixed track count $N$, let $c_U,c_P,c_T$ denote the within-group normalised costs of the post-cooling U2 range, maximum PEEQ and field-wide tensile stress proxy SurfaceT. Lower costs are better. Omitting $N$ and $\pi$ for clarity, the design takes the form
+
+$$
+\begin{aligned}
+R_{\mathrm{design}} &= 1-c_U\\
+&\quad +\lambda_P G_U(1-c_P)\\
+&\quad +\lambda_T G_U G_P(1-c_T)\\
+&\quad -\Phi_U-\Phi_P
+\end{aligned}
+$$
+
+$$
+\Phi_j=\eta_j\max(0,c_j-\tau_j),\quad j\in\{U,P\}.
+$$
+
+The gates $G_U$ and $G_P$ track whether distortion and plastic strain meet their respective criteria. The weights $\lambda_P,\lambda_T$ scale the two bonuses. Once a cost exceeds its group threshold $\tau_j$, the penalty $\Phi_j$ grows linearly with the excess at a rate $\eta_j$.
+
+**Supervised target in v03.** The implementation uses rank scores and soft gates. Within the separate N24 and N40 training groups, `reward_u2_guarded_v03` weights the U2, PEEQ and SurfaceT rank scores by 0.72, 0.20 and 0.08. Outside the best 55% for maximum PEEQ, the U2 term is multiplied by 0.55. In the bottom half for U2 range, the PEEQ term is multiplied by 0.45. SurfaceT contributes only in the best 50% for U2 and the best 60% for PEEQ. An order in the best 25% for SurfaceT but the bottom half for U2 loses another 0.35 points. The target is then clipped to $[0,1]$.
+
+**Terminal PPO score in v03.** The surrogate combines conservative predictions for lexicographic rank, the gated target and proximity to the previous best with weights of 0.6, 0.3 and 0.1. It subtracts 0.20 if the rank prediction exceeds 0.70 while the gated prediction falls below 0.45. When a classifier is available, the terminal score combines 70% of this adjusted score with 30% of the estimated probability of placing in the top quartile by U2 or lexicographic rank. These training thresholds differ from the descriptive criteria for the 552 cases above.
+
+[Training targets](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/scripts/stageP_v03_prepare_teacher_dataset.py#L202-L256) · [Terminal scoring](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a/stage3_ppo_rl_lam_fea_addendum_v03_lex_primary_N24_N40/src/v03_lex_primary_reward_interface.py#L61-L85)
+
+</details>
+
+<a name="ppo-benchmark"></a>
 
 #### Engineering benchmark and cross-method evaluation across 872 FEA solves
 
-Across N12, N16, N24, and N40, the native teacher reports cooled full-model nodal `U2` range, maximum `PEEQ`, and a field-wide tensile stress proxy `SurfaceT` in stress units (without a geometric surface filter; comparisons stay strictly within N, while **332 legacy N32** runs are tracked separately under Stage 2 definitions). Combining Run78's **combined552** native archive with the 320 PPO evaluations yields 872 teacher solves covering **862 distinct `(N, order)` pairs**. Benchmarking both families against the matched conventional raster baseline (`A01_raster_left_to_right`) under identical geometry, physical models, and metric definitions gives the following results:
+Across N12, N16, N24, and N40, the native teacher reports cooled full-model nodal `U2` range, maximum `PEEQ`, and a field-wide tensile stress proxy `SurfaceT` in stress units (without a geometric surface filter; comparisons stay strictly within N, while **332 legacy N32** runs are tracked separately under Stage 2 definitions). Combining Run78's **combined552** native archive with the 320 PPO candidates evaluated by FEA yields 872 teacher solves covering **862 distinct `(N, order)` pairs**. Benchmarking both families against the matched conventional raster baseline (`A01_raster_left_to_right`) under identical geometry, physical models, and metric definitions gives the following results:
 
 | Track count $N$ | Raster baseline (`A01`) U2 (µm) | PPO runs | Best PPO U2 (µm) | PPO reduction vs raster | PPO runs below raster | Active-learning native runs | Best active-learning U2 (µm) |
 |---:|---:|---:|---:|---:|---:|---:|---:|
@@ -352,9 +438,15 @@ With those numerical boundaries mapped, the research made its central shift—fr
 
 A scalar displacement ranking tells us which plate moved less, but erases curvature sign and hides which strain component drove it. Stage 5 stepped inside the saved nodal and integration-point fields—using **time reversal, spatial reflection, and surgical single-pair swaps** to trace how scan history writes itself into cooled geometry.
 
+We separated two questions. How does scan order shape the final directional plastic strain field `PE11`? Given this field and a baseline for the same scan background, how closely does the `C11` projection reproduce the change in signed bow?
+
+<a name="historical-fea"></a>
+
 #### From 1,228 historical cases to controlled symmetry tests
 
-Five pre-Hub investigations laid the groundwork by mining our historical bottom-boundary archive (**1,368 ODB entries**, 165,450 node observations; 1,311 spatially eligible profiles; **1,228 complete-order cases** spanning 872 native, 351 auxiliary N32, and 5 contextual N64 runs):
+The first of five pre-Hub studies built a database of bottom-edge profiles. Of [1,368 archived ODB entries](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/bottom_boundary_full_database/bottom_boundary_extraction_audit.csv), 1,322 yielded results, including 42 with warnings. These extractions produced **165,450 bottom-boundary nodal observations** and 328,256 element-nodal S11 stress contributions. Of the extracted profiles, [1,311](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/case_inventory.csv) reached the end of the 1,200 s cooling step and passed spatial quality checks.
+
+Of these, **1,228 cases** qualified for complete scan-order analysis, covering 1,209 distinct `(N, order)` pairs. These include the 872 Stage 3 benchmark cases (552 native and 320 PPO), 351 auxiliary N32 cases and 5 N64 reference cases. [Case inventory and eligibility](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/case_inventory.csv) · [Scan orders](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/mechanism_phenomenology_autonomous_v01/case_metadata_master.csv)
 
 - `v01` formulated and tested the two-scale macro-dispersion + local-grouping hypothesis;
 - `v02` screened seven candidate phenomenological laws (mean jump, neighbour revisit intervals, rank oscillation, and thermal-memory descriptors) over 1,223 cases (excluding the 5 N64 contexts) and mapped where each simple descriptor broke down;
@@ -549,7 +641,13 @@ $$
 [![Signed contributions of all 42 regions in G3_C34 at final cooling; their absolute sum is 161.233 µm while their signed sum is −5.540 µm in C11.](assets/research-portal/light/regional-interaction.svg#gh-light-mode-only)](assets/research-portal/light/regional-interaction.svg#gh-light-mode-only)
 [![Signed contributions of all 42 regions in G3_C34 at final cooling; their absolute sum is 161.233 µm while their signed sum is −5.540 µm in C11.](assets/research-portal/dark/regional-interaction.svg#gh-dark-mode-only)](assets/research-portal/dark/regional-interaction.svg#gh-dark-mode-only)
 
-`G3_C34` illustrates how misleading a small cooled net interaction can be. At final cooling, its $|J_b|=5.591\ \mu\text{m}$ equals just **4.28%** of the summed absolute single-swap bow shifts (the two singles shifted bow by −66.519 and +64.128 µm, predicting an additive net change of −2.392 µm against the actual −7.983 µm—so the interaction exceeds the additive net shift). Inside the process and across the plate, however, $|J_b|$ reached **73.241 µm** at a saved mid-process endpoint (continuous-time peaks between stored endpoints are not sampled), while at final cooling the 42-region absolute sum was $A_C=161.233\ \mu\text{m}$, giving **$\eta_x=0.96564$** and **$\eta_t=0.97406$**. By contrast, `G1_C12` had an even smaller final $J_b$ alongside a tiny $A_C=0.603\ \mu\text{m}$, showing why cancellation ratios must always be read alongside absolute scale $A_C$. Finally, in `G2_C34`, heating the exact same track 19 at event 20 drove regional updates of **−60.109 µm** versus **+24.436 µm** under different preceding histories, reflecting coupled thermal, stress, and plastic history dependence. [Run010 definitions and all quartets · S5-C15–16](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/HISTORY_DEPENDENCE_AND_NON_ADDITIVITY.md) · [Endpoint series](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_endpoint_trajectories.csv) · [Regional series](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_all42_region_trajectories.csv) · [Same-track contrasts](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/same_current_heating_comparisons.csv) · [Quartet normalisation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_interaction_summary.csv)
+`G3_C34` illustrates how misleading a small cooled net interaction can be. At final cooling, its $|J_b|=5.591\ \mu\text{m}$ equals just **4.28%** of the summed absolute single-swap bow shifts (the two singles shifted bow by −66.519 and +64.128 µm, predicting an additive net change of −2.392 µm against the actual −7.983 µm—so the interaction exceeds the additive net shift). Inside the process and across the plate, however, $|J_b|$ reached **73.241 µm** at a saved mid-process endpoint (continuous-time peaks between stored endpoints are not sampled).
+
+In the same case, the interaction in the plastic strain projection, $J_C$, reached +72.36 µm at the end of the 29th heating event. It fell to +47.36 µm after 3.4 s of cooling and reversed to −9.33 µm by the end of the 30th heating event. It changed sign twice more before reaching −5.54 µm at final cooling. The final value alone hides these reversals.
+
+At final cooling the 42-region absolute sum was $A_C=161.233\ \mu\text{m}$, giving **$\eta_x=0.96564$** and **$\eta_t=0.97406$**. By contrast, `G1_C12` had an even smaller final $J_b$ alongside a tiny $A_C=0.603\ \mu\text{m}$, showing why cancellation ratios must always be read alongside absolute scale $A_C$.
+
+In `G2_C34`, heating the exact same track 19 at event 20 drove regional updates of **−60.109 µm** versus **+24.436 µm** under different preceding histories, reflecting coupled thermal, stress, and plastic history dependence. [Run010 definitions and all quartets · S5-C15–16](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/research/stage-05/HISTORY_DEPENDENCE_AND_NON_ADDITIVITY.md) · [Endpoint series](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_endpoint_trajectories.csv) · [Regional series](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_all42_region_trajectories.csv) · [Same-track contrasts](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/same_current_heating_comparisons.csv) · [Quartet normalisation](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/dd891702fc17ad15ac5579857797bfaa71bb4fc5/data/Run010/all8_interaction_summary.csv)
 
 <a name="trade"></a>
 
@@ -607,6 +705,35 @@ The released scientific run series concludes at Run010; the subsequent 1 Novembe
 <a name="evidence"></a>
 
 ## 06 · Evidence & Reproducibility
+
+### Computational Research at a Glance
+
+<div align="center">
+<table>
+  <tr>
+    <td width="264" align="center" valign="top"><strong>1,311</strong><br>FEA Results Analysed</td>
+    <td width="264" align="center" valign="top"><strong>1,228</strong><br>Complete Scan-Order Cases</td>
+    <td width="264" align="center" valign="top"><strong>165,450</strong><br>Nodal Observations</td>
+  </tr>
+  <tr>
+    <td width="264" align="center" valign="top"><strong>1,162,208</strong><br>Stage 3 PPO Training Steps</td>
+    <td width="264" align="center" valign="top"><strong>127,111</strong><br>Pre-PPO Search Evaluations</td>
+    <td width="264" align="center" valign="top"><strong>320</strong><br>FEA-Evaluated PPO Candidates</td>
+  </tr>
+</table>
+</div>
+
+Before PPO training, [14 Stage 3 search rounds](#learning) produced **127,111** candidate scores using surrogates, GNNs and hybrid methods.
+
+<details>
+<summary>How the counts fit together, with links to the evidence</summary>
+
+- **[Historical FEA database](#historical-fea)** — Of 1,368 archived ODB entries, 1,322 yielded results, including 42 with warnings. They supplied 165,450 bottom-boundary nodal observations. Excluding 11 results with incomplete cooling left 1,311 profiles that met the final-cooling and spatial quality criteria.
+- **Complete scan orders** — The 1,228 cases cover 1,209 distinct pairs of track count and scan order. They include 872 Stage 3 comparisons, 351 auxiliary N32 cases and 5 N64 reference cases.
+- **[Candidate search and training](#ppo-training)** — The 127,111 scores across 14 rounds cover 108,891 distinct pairs. The last retained checkpoints of five PPO runs account for 1,162,208 training steps. The resumed N40 run's 500,384 steps include its first 100,000.
+- **[FEA evaluation](#ppo-benchmark)** — The final expansion pool contained 5,435 scored records for 5,382 distinct pairs. The 224 selected candidates joined three earlier batches of 32, bringing the PPO total to 320. These and the 552 native evaluations make up the 872 Stage 3 comparisons above.
+
+</details>
 
 <a name="contributions"></a>
 
@@ -674,6 +801,8 @@ Manuscripts are currently in preparation. When citing specific figures or number
 <a name="experiments"></a><a name="experimental-validation-and-future-directions"></a>
 
 ## 07 · Experimental Validation & Future Directions
+
+The initial experimental design posed two questions. At N32, can changing scan order reduce both cooled distortion and residual tensile stress? At N16 and N40, can physical tests reproduce the reduction in distortion that FEA predicts for PPO-generated orders relative to raster scanning?
 
 The programme has progressed from completed thermo-mechanical computational studies into ongoing experimental validation, alongside planned internal residual-stress measurements:
 
