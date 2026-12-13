@@ -348,20 +348,20 @@ v01 的训练种子为 20260623，v02 和 K2 为 20260624，v03 为 20260627。N
 
 在同一轨道数 $N$ 下，对扫描顺序 $\pi$，用 $c_U,c_P,c_T$ 分别表示终冷 U2 极差、最大 PEEQ 和全场拉应力代理量 SurfaceT 的组内归一化代价，越小越好。省略 $N$ 和 $\pi$ 后，分层设计可写为
 
-$$
+```math
 \begin{aligned}
 R_{\mathrm{design}} &= 1-c_U\\
 &\quad +\lambda_P G_U(1-c_P)\\
 &\quad +\lambda_T G_U G_P(1-c_T)\\
 &\quad -\Phi_U-\Phi_P
 \end{aligned}
-$$
+```
 
-$$
+```math
 \Phi_j=\eta_j\max(0,c_j-\tau_j),\quad j\in\{U,P\}.
-$$
+```
 
-门控因子 $G_U$ 和 $G_P$ 分别反映变形与塑性是否满足筛选条件。$\lambda_P,\lambda_T$ 分别调节塑性项和拉应力项的奖励。每项代价超过同组阈值 $\tau_j$ 后，惩罚 $\Phi_j$ 按超出量以斜率 $\eta_j$ 线性增加。
+门控因子 $G_U$ 和 $G_P$ 分别反映变形与塑性是否满足筛选条件。 $\lambda_P,\lambda_T$ 分别调节塑性项和拉应力项的奖励。每项代价超过同组阈值 $\tau_j$ 后，惩罚 $\Phi_j$ 按超出量以斜率 $\eta_j$ 线性增加。
 
 **v03 的监督目标。** 实际实现采用排名分和软门控。在 N24 和 N40 各自的训练组内，`reward_u2_guarded_v03` 按 0.72、0.20、0.08 加权 U2、PEEQ 和 SurfaceT 的排名分。最大 PEEQ 排在前 55% 之外时，U2 项乘以 0.55。U2 极差排在后半区时，PEEQ 项乘以 0.45。只有 U2 进入前 50% 且 PEEQ 进入前 60%，才计入 SurfaceT 分。若 SurfaceT 进入前 25% 而 U2 落在后半区，额外扣 0.35 分。最后将目标值截断到 $[0,1]$。
 
