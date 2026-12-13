@@ -56,4 +56,4 @@ The portal includes byte-identical copies of the 14 original light/dark Stage 5 
 
 ## Historical software entry · 历史软件入口
 
-The [legacy README](history/LEGACY_MAIN_README.md) preserves the exact original bytes. Its historical relative links resolve from the repository root at the [original main commit](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/README.md). The current [English](../README.md) and [Chinese](../README.zh-CN.md) portals link the research record across stages.
+The [original Stage 1 README](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/README.md) opens at its historical commit. The current [English](../README.md) and [Chinese](../README.zh-CN.md) portals link the research record across stages.

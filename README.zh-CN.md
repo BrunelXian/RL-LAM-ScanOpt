@@ -125,7 +125,7 @@
 
 | 阶段与入口 | 核心科学问题与关键转折 | 主要研究方法 |
 |---|---|---|
-| [Stage 1 · 早期探索](docs/history/LEGACY_MAIN_README.md) | 轻量热记忆网格支撑了早期序列 RL 原型探索；奖励拆解厘清了纯热代理的物理局限，推动研究建立“低成本筛选 + FEA 教师”的双层架构。 | 条带环境、工程规则对照与早期 MaskablePPO 原型。 |
+| [Stage 1 · 早期探索](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/README.md) | 轻量热记忆网格支撑了早期序列 RL 原型探索；奖励拆解厘清了纯热代理的物理局限，推动研究建立“低成本筛选 + FEA 教师”的双层架构。 | 条带环境、工程规则对照与早期 MaskablePPO 原型。 |
 | [Stage 2 · 固定 N 优化](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage2/fixed-n-optimisation) | 哪些 32 轨序列能在热机械有限元下显著降低变形？强基线奇偶交错、标签修正与跨掩码测试重塑了评价标准。 | 工程规则、Method C、代理筛选、GNN/RL 提案与 ODB 自动提取。 |
 | [Stage 3 · 可变 N 与强化学习](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage3/variable-n-optimisation-and-rl) | 当轨道数与试件尺寸一起变化，搜索与策略生成如何跨规模工作？经有限元评价的 320 条 PPO 候选序列全部优于对应传统逐行扫描基准（最优降幅 77.6%–87.9%），主动学习代理搜索在四种轨道数下取得当前最低观测位移。 | 主动学习、线图 GNN、下一轨模仿、动作掩码与终端代理奖励 PPO。 |
 | [Stage 4 · 物理建模与诊断](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | 能否把预分区加热升级为真实材料沉积激活？完整 32 滴激活在求解器中受阻，支承边界与时间分辨率随之成为独立课题。 | 单滴算例、四臂求解器干预与 N24 成对支承对照。 |
@@ -775,7 +775,7 @@ python scripts/reproduce/recompute.py
 
 | 正式分支 | 研究范围 | 固定提交或历史入口 |
 |---|---|---|
-| [main](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/main) | 双语科研门户、早期代码与原型 | [原 main 首页](docs/history/LEGACY_MAIN_README.md) |
+| [main](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/main) | 双语科研门户、早期代码与原型 | [原 main 首页](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/a0eccdd6d7e307cb5dfd93708e61649464175550/README.md) |
 | [stage2/fixed-n-optimisation](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage2/fixed-n-optimisation) | 固定 N32 扫描顺序优化 | [426d755](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/426d75547c6cd3e5550e2d9d7511c6e9f7bd8854) |
 | [stage3/variable-n-optimisation-and-rl](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage3/variable-n-optimisation-and-rl) | 可变 N 原生教师、主动学习与强化学习 | [be3476d](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/be3476d6c76dcfdc3a5848e6cdab2d7c7bba623a) |
 | [stage4/physical-modelling-and-diagnostics](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/stage4/physical-modelling-and-diagnostics) | 材料沉积激活与数值稳定性诊断 | [91ef518](https://github.com/BrunelXian/RL-LAM-ScanOpt/tree/91ef518086cdbea3864b6653285f52b98dcd2d25) |

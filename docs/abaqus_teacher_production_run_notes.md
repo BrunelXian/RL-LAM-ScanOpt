@@ -20,7 +20,7 @@ Confirmed run status:
 - `block_interleaved_quarters`: pending / not submitted by runner
 - `center_edge_alternating`: pending / not submitted by runner
 
-Small run summaries were written to:
+The runner writes summaries to the local paths below. The [CSV](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/4b85643b98dcbddccdadfe503c443f81e2af1435/abaqus-models/night_run_remaining_6_summary/run_remaining_6_summary.csv) and [JSON](https://github.com/BrunelXian/RL-LAM-ScanOpt/blob/4b85643b98dcbddccdadfe503c443f81e2af1435/abaqus-models/night_run_remaining_6_summary/run_remaining_6_summary.json) record the status of this run.
 
 - `abaqus-models/night_run_remaining_6_summary/run_remaining_6_summary.csv`
 - `abaqus-models/night_run_remaining_6_summary/run_remaining_6_summary.json`
